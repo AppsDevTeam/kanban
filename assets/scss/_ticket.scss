@@ -136,7 +136,7 @@ $checklist-item-padding: 6px;
 	color: transparent;
 	background: kb-var(input-bg);
 	border: 1px solid kb-var(border);
-	border-radius: kb-var(radius-xs);
+	border-radius: kb-var(radius-xxs);
 
 	&.is-checked {
 		color: kb-var(on-dark);
@@ -389,7 +389,7 @@ $kb-ticket-title-padding-x: 6px;
 
 // Plus u členů je kulaté jako avatary vedle něj
 .btn.kb-ticket-meta-add-member {
-	border-radius: 50%;
+	border-radius: kb-var(round-radius);
 }
 
 .kb-ticket-dates-button .kb-icon {
@@ -441,7 +441,7 @@ $kb-ticket-title-padding-x: 6px;
 	align-items: center;
 	gap: 8px;
 	// Výška tlačítka Upravit, které se při úpravě skryje - nadpis jinak poskočí
-	min-height: kb-var(control-height);
+	min-height: kb-var(section-header-height);
 	margin-bottom: 8px;
 }
 
@@ -810,7 +810,7 @@ $kb-ticket-title-padding-x: 6px;
 
 // Označení pod polem jako ostatní ovládání formuláře, ne jako text
 .kb-mentions {
-	font-size: 0.875rem;
+	font-size: kb-var(mentions-font);
 }
 
 // Označený kolega - v textu komentáře i popisu, pod polem a u položky seznamu stejně

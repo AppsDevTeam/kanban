@@ -29,6 +29,14 @@ $fallbacks: (
 	shadow-card: 'var(--bs-box-shadow-sm)',
 	shadow-soft: 'var(--bs-box-shadow)',
 	radius-xs: 'var(--bs-border-radius-sm)',
+	// Zaškrtávátko kontrolního seznamu - skoro hranaté
+	radius-xxs: 'calc(var(--bs-border-radius-sm) / 2)',
+	// Kulaté ikonové tlačítko (+ u členů tiketu)
+	round-radius: '50%',
+	// Řádek nadpisu sekce detailu (výška tlačítka Upravit, které se při úpravě skryje)
+	section-header-height: '40px',
+	// Označení pod polem komentáře a položky
+	mentions-font: '0.875rem',
 	font-sm: '0.875rem',
 	// Výška malého ovládacího prvku (btn-sm, form-control-sm)
 	control-height: 'calc(1.5em + 0.5rem + calc(var(--bs-border-width) * 2))',

@@ -14,15 +14,15 @@ $kb-roots: '[data-kb-board], [data-kb-board-list], [data-kb-timeline], [data-kb-
 	white-space: nowrap;
 }
 
-// Vestavěné SVG ikony (SvgIcons) i ikony Font Awesome (FontAwesomeIcons) mají třídu kb-icon
+// Vestavěné SVG ikony (SvgIcons) i ikony Font Awesome (FontAwesomeIcons) mají třídu kb-icon.
+// Rozměry jen u SVG - písmo ikon (Font Awesome) má vlastní šířku a ta drží mezery jako jinde v aplikaci.
 .kb-icon {
 	flex: none;
-	width: 1em;
-	height: 1em;
-	line-height: 1;
-	vertical-align: -0.125em;
 
 	&:is(svg) {
+		width: 1em;
+		height: 1em;
+		vertical-align: -0.125em;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 2;

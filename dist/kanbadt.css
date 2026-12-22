@@ -8,12 +8,11 @@
 
 .kb-icon {
   flex: none;
-  width: 1em;
-  height: 1em;
-  line-height: 1;
-  vertical-align: -0.125em;
 }
 .kb-icon:is(svg) {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -1064,7 +1063,7 @@ a.kb-timeline-group-title:hover {
   color: transparent;
   background: var(--kb-input-bg, var(--bs-body-bg));
   border: 1px solid var(--kb-border, var(--bs-border-color));
-  border-radius: var(--kb-radius-xs, var(--bs-border-radius-sm));
+  border-radius: var(--kb-radius-xxs, calc(var(--bs-border-radius-sm) / 2));
 }
 .kb-ticket-checkbox.is-checked {
   color: var(--kb-on-dark, var(--bs-white, #fff));
@@ -1293,7 +1292,7 @@ a.kb-timeline-group-title:hover {
 }
 
 .btn.kb-ticket-meta-add-member {
-  border-radius: 50%;
+  border-radius: var(--kb-round-radius, 50%);
 }
 
 .kb-ticket-dates-button .kb-icon {
@@ -1337,7 +1336,7 @@ a.kb-timeline-group-title:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  min-height: var(--kb-control-height, calc(1.5em + 0.5rem + calc(var(--bs-border-width) * 2)));
+  min-height: var(--kb-section-header-height, 40px);
   margin-bottom: 8px;
 }
 
@@ -1664,7 +1663,7 @@ a.kb-timeline-group-title:hover {
 }
 
 .kb-mentions {
-  font-size: 0.875rem;
+  font-size: var(--kb-mentions-font, 0.875rem);
 }
 
 .kb-mention {
