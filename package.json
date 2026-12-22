@@ -1,6 +1,6 @@
 {
   "name": "adt-kanbadt",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Browser part of adt/kanbadt: drag & drop board, ticket detail and Gantt timeline",
   "type": "module",
   "main": "assets/js/kanbadt.js",
