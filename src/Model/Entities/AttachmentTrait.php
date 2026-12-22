@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\Model\Entities;
 
+use ADT\DoctrineAnonymization\AnonymizationType;
+use ADT\DoctrineAnonymization\Attributes\Anonymize;
 use Doctrine\ORM\Mapping as ORM;
 
 /** Sloupce a metody přílohy tiketu (rozhraní Attachment); obsah drží AttachmentStorage */
@@ -17,6 +19,7 @@ trait AttachmentTrait
 	protected string $storageKey;
 
 	#[ORM\Column(length: 255)]
+	#[Anonymize(AnonymizationType::FREE_TEXT)]
 	protected string $name;
 
 	#[ORM\Column(type: 'integer')]

@@ -3,7 +3,14 @@
   "description": "Kanban board (like Trello) for Nette + Doctrine: boards, lanes, drag & drop tickets, ticket detail with checklists, comments, mentions and attachments, and a Gantt timeline",
   "type": "library",
   "license": "MIT",
-  "keywords": ["kanban", "trello", "board", "gantt", "nette", "doctrine"],
+  "keywords": [
+    "kanban",
+    "trello",
+    "board",
+    "gantt",
+    "nette",
+    "doctrine"
+  ],
   "authors": [
     {
       "name": "Apps Dev Team",
@@ -23,7 +30,11 @@
   "require-dev": {
     "nette/tester": "^2.5",
     "phpstan/phpstan": "^2.1",
-    "symfony/cache": "^7.0 || ^8.0"
+    "symfony/cache": "^7.0 || ^8.0",
+    "adt/doctrine-anonymization": "^0.5"
+  },
+  "suggest": {
+    "adt/doctrine-anonymization": "Masks ticket texts in anonymized database views (#[Anonymize] on the entity traits)"
   },
   "autoload": {
     "psr-4": {

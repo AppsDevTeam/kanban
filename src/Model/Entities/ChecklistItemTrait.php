@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\Model\Entities;
 
+use ADT\DoctrineAnonymization\AnonymizationType;
+use ADT\DoctrineAnonymization\Attributes\Anonymize;
 use Doctrine\ORM\Mapping as ORM;
 
 /** Sloupce a metody položky kontrolního seznamu (rozhraní ChecklistItem) */
@@ -14,6 +16,7 @@ trait ChecklistItemTrait
 	protected Checklist $checklist;
 
 	#[ORM\Column(length: 500)]
+	#[Anonymize(AnonymizationType::FREE_TEXT)]
 	protected string $text;
 
 	#[ORM\Column(type: 'boolean', options: ['default' => false])]

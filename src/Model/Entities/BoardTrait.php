@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\Model\Entities;
 
+use ADT\DoctrineAnonymization\AnonymizationType;
+use ADT\DoctrineAnonymization\Attributes\Anonymize;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -15,6 +17,7 @@ use Doctrine\ORM\Mapping as ORM;
 trait BoardTrait
 {
 	#[ORM\Column(length: 255, nullable: false)]
+	#[Anonymize(AnonymizationType::FREE_TEXT)]
 	protected string $name;
 
 	/** @var Collection<int, Member> */

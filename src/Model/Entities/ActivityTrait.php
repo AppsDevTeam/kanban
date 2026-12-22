@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\Model\Entities;
 
+use ADT\DoctrineAnonymization\AnonymizationType;
+use ADT\DoctrineAnonymization\Attributes\Anonymize;
 use ADT\Kanbadt\Model\Entities\Enums\ActivityType;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -26,6 +28,7 @@ trait ActivityTrait
 
 	/** @var array<string, string|int|null> */
 	#[ORM\Column(type: 'json')]
+	#[Anonymize(AnonymizationType::NOTE)]
 	protected array $data = [];
 
 	#[ORM\Column(type: 'datetime_immutable')]

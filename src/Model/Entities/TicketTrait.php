@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\Model\Entities;
 
+use ADT\DoctrineAnonymization\AnonymizationType;
+use ADT\DoctrineAnonymization\Attributes\Anonymize;
 use ADT\Kanbadt\Model\Progress;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -17,9 +19,11 @@ trait TicketTrait
 	protected Lane $lane;
 
 	#[ORM\Column(length: 255, nullable: false)]
+	#[Anonymize(AnonymizationType::FREE_TEXT)]
 	protected string $title;
 
 	#[ORM\Column(type: 'text', nullable: true)]
+	#[Anonymize(AnonymizationType::NOTE)]
 	protected ?string $description = null;
 
 	/** @var Collection<int, Member> členové tiketu - jen členové boardu */

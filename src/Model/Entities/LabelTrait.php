@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\Model\Entities;
 
+use ADT\DoctrineAnonymization\AnonymizationType;
+use ADT\DoctrineAnonymization\Attributes\Anonymize;
 use ADT\Kanbadt\Model\Entities\Enums\LabelColor;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -15,6 +17,7 @@ trait LabelTrait
 	protected Board $board;
 
 	#[ORM\Column(length: 100, nullable: true)]
+	#[Anonymize(AnonymizationType::FREE_TEXT)]
 	protected ?string $name = null;
 
 	#[ORM\Column(type: 'string', length: 20, enumType: LabelColor::class)]
