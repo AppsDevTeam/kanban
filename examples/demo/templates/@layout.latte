@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="cs" data-bs-theme="light">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>KanbADT demo</title>
+	<link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/dist/kanbadt.css">
+	<script type="importmap">
+	{
+		"imports": {
+			"bootstrap": "/node_modules/bootstrap/dist/js/bootstrap.esm.js",
+			"@popperjs/core": "/node_modules/@popperjs/core/dist/esm/index.js",
+			"sortablejs": "/node_modules/sortablejs/modular/sortable.esm.js"
+		}
+	}
+	</script>
+	<script type="module" src="/assets/js/kanbadt.js"></script>
+</head>
+<body class="bg-body">
+	<nav class="navbar border-bottom px-3 mb-3">
+		<a n:href="default" class="navbar-brand">KanbADT</a>
+		<div class="d-flex gap-2">
+			<a n:href="list" class="btn btn-sm btn-outline-secondary">Všechny boardy</a>
+			<button type="button" class="btn btn-sm btn-outline-secondary" data-demo-theme>Světlý / tmavý</button>
+		</div>
+	</nav>
+	<div n:foreach="$flashes as $flash" class="alert alert-{$flash->type} mx-3">{$flash->message}</div>
+	<main class="px-3">
+		{include content}
+	</main>
+	<script type="module">
+		document.querySelector('[data-demo-theme]').addEventListener('click', () => {
+			const html = document.documentElement;
+			html.dataset.bsTheme = html.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+		});
+	</script>
+</body>
+</html>

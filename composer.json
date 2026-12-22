@@ -1,0 +1,42 @@
+{
+  "name": "adt/kanbadt",
+  "description": "Kanban board (like Trello) for Nette + Doctrine: boards, lanes, drag & drop tickets, ticket detail with checklists, comments, mentions and attachments, and a Gantt timeline",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["kanban", "trello", "board", "gantt", "nette", "doctrine"],
+  "authors": [
+    {
+      "name": "Apps Dev Team",
+      "email": "hello@appsdevteam.com"
+    }
+  ],
+  "minimum-stability": "stable",
+  "require": {
+    "php": ">=8.4",
+    "doctrine/orm": "^3.3",
+    "latte/latte": "^3.0.20",
+    "nette/application": "^3.2.6",
+    "nette/di": "^3.2",
+    "nette/http": "^3.3",
+    "nette/utils": "^4.0"
+  },
+  "require-dev": {
+    "nette/tester": "^2.5",
+    "phpstan/phpstan": "^2.1",
+    "symfony/cache": "^7.0 || ^8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "ADT\\Kanbadt\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ADT\\Kanbadt\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "tester -C tests",
+    "analyse": "phpstan analyse"
+  }
+}

@@ -1,0 +1,19 @@
+kanbadt:
+	entities:
+		board: ADT\Kanbadt\Tests\Fixtures\Entities\TestBoard
+		lane: ADT\Kanbadt\Tests\Fixtures\Entities\TestLane
+		label: ADT\Kanbadt\Tests\Fixtures\Entities\TestLabel
+		ticket: ADT\Kanbadt\Tests\Fixtures\Entities\TestTicket
+		checklist: ADT\Kanbadt\Tests\Fixtures\Entities\TestChecklist
+		checklistItem: ADT\Kanbadt\Tests\Fixtures\Entities\TestChecklistItem
+		comment: ADT\Kanbadt\Tests\Fixtures\Entities\TestComment
+		attachment: ADT\Kanbadt\Tests\Fixtures\Entities\TestAttachment
+		activity: ADT\Kanbadt\Tests\Fixtures\Entities\TestActivity
+		member: ADT\Kanbadt\Tests\Fixtures\Entities\TestMember
+	attachments:
+		directory: %tempDir%/attachments
+	tasks: true
+
+services:
+	- Doctrine\Common\EventManager
+	- ADT\Kanbadt\Tests\Fixtures\EntityManagerFactory::create

@@ -1,0 +1,497 @@
+@use 'tokens' as *;
+
+// Časová osa (Ganttův diagram, timeline.js)
+// Řádky jsou mřížka: sloupec s názvem tiketu přilepený vlevo a stopa s pruhem. Pozice a šířky
+// pruhů jsou ve dnech (--kb-start, --kb-span z data atributů), šířku dne dává měřítko (zoom-*).
+// Víkendy a dělicí čáry kreslí pozadí stopy - osa začíná vždy v pondělí.
+.kb-timeline {
+	--kb-side-width: 300px;
+	--kb-day-width: 16px;
+	--kb-grid-step: calc(var(--kb-day-width) * 7);
+	--kb-timeline-weekend: color-mix(in srgb, kb-var(text-muted) 8%, transparent);
+	--kb-timeline-row: 40px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+
+	&.zoom-days {
+		--kb-day-width: 36px;
+		--kb-grid-step: var(--kb-day-width);
+	}
+
+	&.zoom-months {
+		--kb-day-width: 5px;
+		--kb-timeline-weekend: transparent;
+	}
+
+	&.is-dragging {
+		cursor: grabbing;
+		user-select: none;
+	}
+}
+
+.kb-timeline-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.kb-timeline-hint {
+	font-size: 0.8125rem;
+	color: kb-var(text-muted);
+}
+
+.kb-timeline-scroll {
+	min-height: 320px;
+	max-height: calc(100dvh - 230px);
+	overflow: auto;
+	background: kb-var(surface);
+	border: 1px solid kb-var(line);
+	border-radius: var(--bs-border-radius-lg);
+	box-shadow: kb-var(shadow-card);
+}
+
+.kb-timeline-grid {
+	position: relative;
+	width: max-content;
+	min-width: 100%;
+}
+
+.kb-timeline-head,
+.kb-timeline-row {
+	display: grid;
+	grid-template-columns: var(--kb-side-width) calc(var(--kb-timeline-days, 84) * var(--kb-day-width));
+}
+
+.kb-timeline-head {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	background: kb-var(surface);
+	border-bottom: 1px solid kb-var(border);
+}
+
+.kb-timeline-side {
+	position: sticky;
+	left: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	padding: 0 12px;
+	background: kb-var(surface);
+	border-right: 1px solid kb-var(line);
+}
+
+.kb-timeline-corner {
+	align-items: flex-end;
+	padding-bottom: 8px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: kb-var(text-muted);
+}
+
+.kb-timeline-months,
+.kb-timeline-weeks,
+.kb-timeline-days {
+	display: flex;
+}
+
+.kb-timeline-weeks,
+.kb-timeline-days {
+	border-top: 1px solid kb-var(line);
+}
+
+// Pod měsíci týdny, v měřítku Dny dny, v měřítku Měsíce nic
+.kb-timeline:not(.zoom-weeks) .kb-timeline-weeks,
+.kb-timeline:not(.zoom-days) .kb-timeline-days {
+	display: none;
+}
+
+.kb-timeline-month {
+	flex: none;
+	width: calc(var(--kb-span) * var(--kb-day-width));
+	padding: 6px 0;
+	overflow: clip;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: kb-var(text-strong);
+	white-space: nowrap;
+	border-left: 1px solid kb-var(line);
+
+	// Název měsíce zůstane vidět, i když je jeho začátek odsunutý pod sloupcem s tikety
+	> span {
+		position: sticky;
+		left: calc(var(--kb-side-width) + 8px);
+		padding: 0 8px;
+	}
+
+	&.is-cramped > span {
+		visibility: hidden;
+	}
+}
+
+.kb-timeline-week {
+	flex: none;
+	width: calc(var(--kb-day-width) * 7);
+	padding: 4px 6px;
+	overflow: hidden;
+	font-size: 0.75rem;
+	color: kb-var(text-muted);
+	white-space: nowrap;
+	border-left: 1px solid kb-var(line);
+}
+
+.kb-timeline-day {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	width: var(--kb-day-width);
+	padding: 4px 0;
+	font-size: 0.6875rem;
+	line-height: 1.2;
+	color: kb-var(text-muted);
+
+	b {
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: kb-var(text);
+	}
+
+	&.is-weekend {
+		background: var(--kb-timeline-weekend);
+	}
+
+	&.is-today b {
+		color: kb-var(primary);
+	}
+}
+
+.kb-timeline-body {
+	position: relative;
+}
+
+.kb-timeline-row {
+	min-height: var(--kb-timeline-row);
+	border-bottom: 1px solid kb-var(line);
+}
+
+.kb-timeline-group-row {
+	--kb-group-background: color-mix(in srgb, kb-var(text-muted) 6%, kb-var(surface));
+	background: var(--kb-group-background);
+
+	.kb-timeline-side {
+		background: var(--kb-group-background);
+	}
+}
+
+.kb-timeline-toggle .kb-icon {
+	transition: transform 0.15s ease;
+}
+
+.kb-timeline-group.is-collapsed {
+	.kb-timeline-row:not(.kb-timeline-group-row) {
+		display: none;
+	}
+
+	.kb-timeline-toggle .kb-icon {
+		transform: rotate(-90deg);
+	}
+}
+
+.kb-timeline-group-title {
+	flex: 0 1 auto;
+	min-width: 3em;
+	overflow: hidden;
+	font-weight: 600;
+	color: kb-var(text-strong);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+a.kb-timeline-group-title:hover {
+	color: kb-var(primary);
+}
+
+// Souhrn, který se za název nevejde celý, spadne na skrytý druhý řádek (useknuté „29…“ nic neříká)
+.kb-timeline-group-metas {
+	display: flex;
+	flex: 1 1 0;
+	flex-wrap: wrap;
+	min-width: 0;
+	height: 1.5em;
+	overflow: hidden;
+	line-height: 1.5em;
+
+	// Prázdná první položka - jinak by jediný dlouhý souhrn zůstal na prvním řádku useknutý
+	&::before {
+		height: 100%;
+		content: '';
+	}
+}
+
+.kb-timeline-group-meta + .kb-timeline-group-meta {
+	margin-left: 8px;
+}
+
+.kb-timeline-group-meta {
+	font-size: 0.75rem;
+	color: kb-var(text-muted);
+	white-space: nowrap;
+}
+
+.kb-timeline-ticket {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	padding-left: 32px;
+	font-size: 0.875rem;
+	color: kb-var(text);
+	text-decoration: none;
+
+	&:hover .kb-timeline-ticket-title {
+		color: kb-var(text-strong);
+		text-decoration: underline;
+	}
+
+	.kb-card-done {
+		margin-right: 0;
+	}
+}
+
+.kb-timeline-ticket-title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	.is-completed & {
+		color: kb-var(text-muted);
+	}
+}
+
+.kb-timeline-ticket-lane {
+	flex: none;
+	font-size: 0.75rem;
+	color: kb-var(text-muted);
+}
+
+.kb-timeline-avatars {
+	display: flex;
+	flex: none;
+
+	img + img {
+		margin-left: -6px;
+	}
+}
+
+.kb-timeline-avatar {
+	width: 24px;
+	height: 24px;
+}
+
+.kb-timeline-track {
+	position: relative;
+	background-image:
+		repeating-linear-gradient(90deg, transparent 0 calc(var(--kb-grid-step) - 1px), kb-var(line) calc(var(--kb-grid-step) - 1px) var(--kb-grid-step)),
+		repeating-linear-gradient(90deg, transparent 0 calc(var(--kb-day-width) * 5), var(--kb-timeline-weekend) calc(var(--kb-day-width) * 5) calc(var(--kb-day-width) * 7));
+}
+
+.kb-timeline-today {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(var(--kb-side-width) + (var(--kb-timeline-today, -1) + 0.5) * var(--kb-day-width) - 1px);
+	z-index: 0;
+	width: 2px;
+	pointer-events: none;
+	background: kb-var(primary);
+}
+
+// Souhrn skupiny: od prvního začátku po poslední termín, hotový podíl tiketů plnou barvou
+.kb-timeline-summary {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--kb-start) * var(--kb-day-width) + 2px);
+	width: calc(var(--kb-span) * var(--kb-day-width) - 4px);
+	height: 8px;
+	margin-top: -4px;
+	background: linear-gradient(90deg, kb-var(success) var(--kb-progress, 0%), color-mix(in srgb, kb-var(text-muted) 30%, transparent) var(--kb-progress, 0%));
+	border-radius: var(--bs-border-radius-pill);
+}
+
+// Naplánovaná schůzka (řádek Schůzky) - kulatá značka s kamerou uprostřed dne
+.kb-timeline-marker {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--kb-start, 0) * var(--kb-day-width) + var(--kb-day-width) / 2);
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	margin: -12px 0 0 -12px;
+	border-radius: 50%;
+	background: color-mix(in srgb, kb-var(success) 16%, kb-var(surface));
+	color: kb-var(success-ink);
+	font-size: 0.6875rem;
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		background: kb-var(success);
+		color: kb-var(surface);
+	}
+}
+
+.kb-timeline-bar {
+	position: absolute;
+	top: 7px;
+	bottom: 7px;
+	left: calc(var(--kb-start, 0) * var(--kb-day-width) + 2px);
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: calc(var(--kb-span, 1) * var(--kb-day-width) - 4px);
+	min-width: 6px;
+	padding: 0 8px;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: kb-var(text-strong);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: grab;
+	user-select: none;
+	// Svislý posun prstem posouvá osu, vodorovný pruh
+	touch-action: pan-y;
+	background: color-mix(in srgb, kb-var(primary) 24%, kb-var(surface));
+	border-radius: var(--bs-border-radius);
+
+	&.has-label {
+		color: kb-var(on-pastel-strong);
+		background: var(--kb-label-color);
+	}
+
+	&:hover,
+	&:focus-visible {
+		color: kb-var(text-strong);
+		box-shadow: 0 0 0 2px color-mix(in srgb, kb-var(primary) 45%, transparent);
+	}
+
+	&.has-label:hover,
+	&.has-label:focus-visible {
+		color: kb-var(on-pastel-strong);
+	}
+
+	&.is-overdue {
+		box-shadow: inset 0 0 0 2px kb-var(danger);
+	}
+
+	&.is-completed {
+		opacity: 0.55;
+	}
+
+	&.is-clipped-start {
+		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
+	&.is-clipped-end {
+		border-top-right-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+
+	&.is-dragging {
+		z-index: 2;
+		cursor: grabbing;
+		opacity: 1;
+		box-shadow: kb-var(shadow-card), 0 0 0 2px kb-var(primary);
+	}
+}
+
+// Název vedle krátkého pruhu - při přetahování tam jsou data, název se schová
+.kb-timeline-bar.is-label-outside {
+	.kb-timeline-bar-title {
+		position: absolute;
+		left: calc(100% + 6px);
+		overflow: visible;
+		color: kb-var(text-strong);
+		pointer-events: none;
+	}
+
+	&.is-dragging .kb-timeline-bar-title {
+		display: none;
+	}
+}
+
+// Pruh začínající vlevo mimo obraz nechá název u kraje osy
+.kb-timeline-bar-title {
+	position: sticky;
+	left: calc(var(--kb-side-width) + 8px);
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+
+	.kb-icon {
+		margin-right: 4px;
+	}
+}
+
+// Data při přetahování - vedle pruhu, krátký pruh by je ořízl
+.kb-timeline-bar-dates {
+	position: absolute;
+	top: 50%;
+	left: calc(100% + 6px);
+	display: none;
+	padding: 2px 8px;
+	font-size: 0.75rem;
+	color: kb-var(text-strong);
+	background: kb-var(surface);
+	border: 1px solid kb-var(border);
+	border-radius: var(--bs-border-radius-pill);
+	box-shadow: kb-var(shadow-card);
+	transform: translateY(-50%);
+
+	.is-dragging > & {
+		display: block;
+	}
+}
+
+.kb-timeline-handle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: min(8px, 25%);
+	cursor: ew-resize;
+
+	&.is-start {
+		left: 0;
+	}
+
+	&.is-end {
+		right: 0;
+	}
+}
+
+@media (max-width: 575.98px) {
+	.kb-timeline {
+		--kb-side-width: 160px;
+	}
+
+	.kb-timeline-avatars,
+	.kb-timeline-ticket-lane,
+	.kb-timeline-group-metas {
+		display: none;
+	}
+
+	.kb-timeline-ticket {
+		padding-left: 0;
+	}
+}

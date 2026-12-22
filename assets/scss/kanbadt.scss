@@ -1,0 +1,6 @@
+// Styly KanbADT - stačí Bootstrap 5 (proměnné --bs-*). Barvy přemapuje projekt přes --kb-*
+// (viz _tokens.scss), na board se vztahují jen třídy s prefixem kb-.
+@use 'buttons';
+@use 'board';
+@use 'timeline';
+@use 'ticket';

@@ -1,0 +1,177 @@
+{*
+	Board (BoardControl): lišta, sloupce s kartičkami tiketů (nebo časová osa) a modal detailu tiketu.
+	Přetahování, AJAX a detail obsluhuje assets/js/kanbadt.js podle data-kb-* atributů, adresy signálů
+	s ticketId 0 si skript doplní o tiket. Modal si JS přesune do body (jinak by ho překryl backdrop).
+*}
+{import '@parts.latte'}
+{varType ADT\Kanbadt\Model\Entities\Board $board}
+{varType DateTimeImmutable $today}
+{varType bool $isTimeline}
+{varType ?ADT\Kanbadt\Model\Timeline\Timeline $timeline}
+{varType string $markerTitle}
+{varType string $markerIcon}
+{varType bool $viewSwitch}
+{varType ?int $progress}
+{varType array<int, int> $commentCounts}
+{varType ?ADT\Kanbadt\Model\Entities\Ticket $openedTicket}
+{varType bool $openedFromUrl}
+{varType int $currentMemberId}
+{varType bool $tasks}
+{varType Closure $ticketLink}
+
+<div class="kb kb-board-root" data-kb-board data-kb-board-id="{$board->getId()}" data-kb-me="{$currentMemberId}"
+	data-kb-param-prefix="{$control->getUniqueId()}-" data-kb-ticket-param="{$control->getParameterId('ticket')}"
+	data-kb-signal-open-ticket="{link openTicket!, ticketId: 0}" data-kb-signal-refresh="{link refresh!}"
+	data-kb-signal-move-ticket="{link moveTicket!}" data-kb-signal-move-lane="{link moveLane!}"
+	data-kb-signal-toggle-member="{link toggleTicketMember!, ticketId: 0, memberId: $currentMemberId}"
+	n:attr="data-kb-tasks: $tasks ? '1'">
+
+	<div class="kb-toolbar">
+		{if $viewSwitch}
+			{include kbViewSwitch, view: $control->view, listLabel: 'Nástěnka', listIcon: 'table-columns'}
+		{/if}
+		<div class="kb-toolbar-actions">
+			<span n:snippet="progress" class="kb-progress-slot">{include kbProgress, percent: $progress, tooltip: true}</span>
+			{include kbMembers, members: kbSortMembers($board->getMembers()), focusable: true}
+			{* Jen moje tikety - filtruje JS, pamatuje si ho prohlížeč (per board) *}
+			<div n:if="!$isTimeline" class="form-check form-switch kb-mine-filter">
+				<input class="form-check-input" type="checkbox" role="switch" id="{$control->getUniqueId()}-mine" data-kb-mine>
+				<label class="form-check-label" for="{$control->getUniqueId()}-mine">Jen moje tikety</label>
+			</div>
+		</div>
+	</div>
+
+	<div n:snippet="board" class="kb-board">
+		{if $isTimeline}
+			{include '@timeline.latte', timeline: $timeline, refreshUrl: null, datesUrl: $control->link('timelineDates!'),
+				ticketLink: $ticketLink, ticketLinkAjax: true, groupLink: null, markerTitle: $markerTitle, markerIcon: $markerIcon}
+		{else}
+		<div class="kb-lanes" data-kb-lanes>
+			<section n:foreach="$board->getLanes() as $lane" class="kb-lane" data-kb-lane-id="{$lane->getId()}" aria-labelledby="{$control->getUniqueId()}-lane-{$lane->getId()}">
+				{var $laneKey = 'lane-' . $lane->getId()}
+				<header class="kb-lane-header">
+					<h2 class="kb-lane-title" id="{$control->getUniqueId()}-lane-{$lane->getId()}" data-kb-inline-edit-view="{$laneKey}">{$lane->getName()}</h2>
+					<form method="post" action="{link renameLane!, laneId: $lane->getId()}" class="kb-lane-rename-form" data-kb-inline-edit="{$laneKey}" data-kb-ajax hidden>
+						<input type="text" name="name" class="form-control form-control-sm" value="{$lane->getName()}" maxlength="100" required
+							aria-label="Název sloupce" data-kb-submit-on-enter>
+					</form>
+					<span class="kb-lane-count" data-kb-lane-count data-kb-inline-edit-view="{$laneKey}">{count($lane->getTickets())}</span>
+					<div class="dropdown" data-kb-lane-menu>
+						<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Akce sloupce {$lane->getName()}">
+							{kbIcon('ellipsis')}
+						</button>
+						<ul class="dropdown-menu dropdown-menu-end kb-menu">
+							<li>
+								<button type="button" class="dropdown-item" data-kb-inline-edit-toggle="{$laneKey}">
+									{kbIcon('pen')}<span class="kb-menu-label">Přejmenovat</span>
+								</button>
+							</li>
+							<li><hr class="dropdown-divider"></li>
+							<li>
+								<a href="{link deleteLane!, laneId: $lane->getId()}" class="dropdown-item text-danger" data-kb-ajax
+									data-kb-confirm="Smazat sloupec {$lane->getName()} i se všemi tikety?">
+									{kbIcon('trash')}<span class="kb-menu-label">Smazat sloupec</span>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</header>
+
+				<div class="kb-lane-tickets" data-kb-lane-tickets>
+					{foreach $lane->getTickets() as $ticket}
+						{include ticketCard, ticket: $ticket}
+					{/foreach}
+				</div>
+
+				<details class="kb-lane-add" data-kb-lane-add="{$lane->getId()}">
+					<summary class="btn btn-sm kb-btn-ghost">{kbIcon('plus')}Přidat tiket</summary>
+					<form method="post" action="{link addTicket!, laneId: $lane->getId()}" class="kb-lane-add-form" data-kb-ajax>
+						<input type="text" name="title" class="form-control form-control-sm" maxlength="255" required
+							placeholder="Co je potřeba udělat" aria-label="Název tiketu">
+						<span class="kb-lane-add-actions">
+							<button type="submit" class="btn btn-sm btn-primary">Přidat tiket</button>
+							<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-kb-lane-add-cancel aria-label="Zrušit">{kbIcon('xmark')}</button>
+						</span>
+					</form>
+				</details>
+			</section>
+
+			<details class="kb-lane-new">
+				<summary class="btn btn-sm kb-btn-ghost">{kbIcon('plus')}Přidat sloupec</summary>
+				<form method="post" action="{link addLane!}" class="kb-lane-add-form" data-kb-ajax>
+					<input type="text" name="name" class="form-control form-control-sm" maxlength="100" required
+						placeholder="Název sloupce" aria-label="Název sloupce">
+					<span class="kb-lane-add-actions">
+						<button type="submit" class="btn btn-sm btn-primary">Přidat sloupec</button>
+						<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-kb-lane-add-cancel aria-label="Zrušit">{kbIcon('xmark')}</button>
+					</span>
+				</form>
+			</details>
+		</div>
+		{/if}
+	</div>
+
+	{* Ikony pro prvky, které kreslí JS (našeptávač, zrušení přiřazení) *}
+	<template data-kb-icon="xmark">{kbIcon('xmark')}</template>
+
+	<div class="modal fade kb-ticket-modal" id="{$control->getUniqueId()}-ticket-modal" tabindex="-1" aria-labelledby="{$control->getUniqueId()}-ticket-title"
+		aria-hidden="true" data-kb-ticket-modal n:attr="data-kb-open: $openedFromUrl ? '1'">
+		<div class="modal-dialog kb-ticket-modal-dialog">
+			<div class="modal-content">
+				{snippetArea ticketArea}
+					{include '@ticketDetail.latte'}
+				{/snippetArea}
+			</div>
+		</div>
+	</div>
+</div>
+
+{* Kartička tiketu: štítky, název, odznaky (termín, popis, komentáře, seznamy, přílohy), členové *}
+{define ticketCard, ADT\Kanbadt\Model\Entities\Ticket $ticket}
+	{var $checklistProgress = $ticket->getChecklistProgress()}
+	{var $comments = $commentCounts[$ticket->getId()] ?? 0}
+	{var $memberIds = array_map(fn ($member) => $member->getId(), array_values($ticket->getMembers()->toArray()))}
+	<a href="{link openTicket!, ticketId: $ticket->getId()}" n:class="kb-card, $ticket->isCompleted() ? is-completed"
+		data-kb-ticket-id="{$ticket->getId()}" data-kb-member-ids="{json_encode($memberIds)}" data-kb-ajax="get" draggable="false">
+		<span n:if="count($ticket->getLabels())" class="kb-card-labels">
+			{foreach $ticket->getLabels() as $label}
+				<span n:class="kb-ticket-label, kb-ticket-label-sm, !$label->getName() ? kb-ticket-label-empty" data-kb-label-color="{$label->getColor()->hex()}">
+					{$label->getName() ?? ''}<span n:if="!$label->getName()" class="visually-hidden">{$label->getTitle()}</span>
+				</span>
+			{/foreach}
+		</span>
+		<span class="kb-card-title">
+			<span n:if="$ticket->isCompleted()" class="kb-card-done">{kbIcon('circle-check')}</span>{$ticket->getTitle()}
+		</span>
+		<span n:if="$ticket->getDueDate() || $ticket->getStartDate() || $ticket->getDescription() || $comments || $checklistProgress['total'] || count($ticket->getAttachments()) || count($ticket->getMembers())" class="kb-card-meta">
+			{include ticketDue, ticket: $ticket}
+			<span n:if="$ticket->getDescription()" class="kb-card-badge">
+				{kbIcon('align-left')}<span class="visually-hidden">Má popis</span>
+			</span>
+			<span n:if="$comments" class="kb-card-badge">
+				{kbIcon('comment')}{$comments}<span class="visually-hidden"> komentářů</span>
+			</span>
+			<span n:if="$checklistProgress['total']" n:class="kb-card-badge, $checklistProgress['done'] === $checklistProgress['total'] ? is-complete">
+				{kbIcon('square-check')}{$checklistProgress['done']}/{$checklistProgress['total']}
+			</span>
+			<span n:if="count($ticket->getAttachments())" class="kb-card-badge">
+				{kbIcon('paperclip')}{count($ticket->getAttachments())}
+			</span>
+			<span n:if="count($ticket->getMembers())" class="kb-card-members">
+				{foreach kbSortMembers($ticket->getMembers()) as $member}
+					{include kbAvatar, member: $member, class: 'kb-card-avatar', tooltip: true}
+				{/foreach}
+			</span>
+		</span>
+	</a>
+{/define}
+
+{* Termín tiketu jako odznak: hotový zeleně, po termínu červeně, brzy (dnes, zítra) žlutě *}
+{define ticketDue, ADT\Kanbadt\Model\Entities\Ticket $ticket}
+	{var $due = $ticket->getDueDate()}
+	{var $start = $ticket->getStartDate()}
+	{var $sameYear = (!$due || $due->format('Y') === $today->format('Y')) && (!$start || $start->format('Y') === $today->format('Y'))}
+	<span n:if="$due || $start" n:class="kb-card-due, $ticket->isCompleted() && $due ? is-complete, $ticket->isOverdue($today) ? is-overdue, $ticket->isDueSoon($today) ? is-soon">
+		{kbIcon('clock')}{if $start}{$start|date:($sameYear ? 'j. n.' : 'j. n. Y')}{if $due} - {/if}{/if}{if $due}{$due|date:($sameYear ? 'j. n.' : 'j. n. Y')}{/if}
+	</span>
+{/define}

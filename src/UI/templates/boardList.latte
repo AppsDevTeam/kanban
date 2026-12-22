@@ -1,0 +1,47 @@
+{*
+	Přehled boardů (BoardListControl): dlaždice s postupem a členy, nebo časová osa všech boardů.
+*}
+{import '@parts.latte'}
+{varType ADT\Kanbadt\Model\Entities\Board[] $boards}
+{varType bool $isTimeline}
+{varType bool $viewSwitch}
+{varType string $emptyText}
+{varType ?ADT\Kanbadt\Model\Timeline\Timeline $timeline}
+{varType array<int, array{percent: ?int, tickets: int, overdue: int}> $summary}
+{varType array<int, string> $ticketCounts}
+{varType callable $boardLink}
+{varType Closure $ticketLink}
+{varType string $markerTitle}
+{varType string $markerIcon}
+
+<div class="kb kb-board-list-root" data-kb-board-list data-kb-signal-refresh="{link refresh!}">
+	<div n:if="$viewSwitch" class="kb-toolbar">
+		{include kbViewSwitch, view: $control->view, listLabel: 'Boardy', listIcon: 'table-cells-large'}
+	</div>
+
+	<div n:snippet="boards" class="kb-board-list-content">
+	{if $boards && $isTimeline}
+		{include '@timeline.latte', timeline: $timeline, refreshUrl: $control->link('refresh!'), datesUrl: $control->link('timelineDates!'),
+			ticketLink: $ticketLink, ticketLinkAjax: false, groupLink: fn ($board) => $boardLink($board, null),
+			markerTitle: $markerTitle, markerIcon: $markerIcon}
+	{elseif $boards}
+		<div class="kb-board-list">
+			<a n:foreach="$boards as $item" href="{$boardLink($item, null)}" class="kb-tile">
+				{var $itemSummary = $summary[$item->getId()]}
+				<span class="kb-tile-name">{$item->getName()}</span>
+				<span class="kb-tile-meta">
+					{kbIcon('ticket')}{$ticketCounts[$item->getId()]}
+					<span n:if="$itemSummary['overdue']" class="kb-tile-overdue">{kbIcon('clock')}{$itemSummary['overdue']} po termínu</span>
+				</span>
+				{include kbProgress, percent: $itemSummary['percent']}
+				{include kbMembers, members: kbSortMembers($item->getMembers())}
+			</a>
+		</div>
+	{else}
+		<div class="kb-empty">
+			<span class="kb-empty-icon">{kbIcon('table-columns')}</span>
+			<span>{$emptyText}</span>
+		</div>
+	{/if}
+	</div>
+</div>

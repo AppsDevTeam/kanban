@@ -1,0 +1,7 @@
+parameters:
+	level: 7
+	paths:
+		- src
+		# Traity entit analyzuje PHPStan jen v třídách, které je používají
+		- tests/Fixtures/Entities
+	tmpDir: tests/temp/phpstan

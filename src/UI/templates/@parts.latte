@@ -1,0 +1,44 @@
+{*
+	Sdílené kousky šablon KanbADT (importuje je board.latte i boardList.latte).
+*}
+
+{* Avatar člena: obrázek, bez něj iniciály. $tooltip = jméno v tooltipu, $focusable = tooltip i z klávesnice
+   (ne uvnitř odkazu - prvek v prvku), $decorative = jméno je hned vedle, alt prázdný *}
+{define kbAvatar, ADT\Kanbadt\Model\Entities\Member $member, string $class = '', bool $tooltip = false, bool $focusable = false, bool $decorative = false}
+	{var $url = $member->getMemberAvatarUrl()}
+	{var $name = $member->getMemberName()}
+	<img n:if="$url" src="{$url}" alt="{$decorative ? '' : $name}" n:class="kb-avatar, $class" draggable="false"
+		n:attr="tabindex: $focusable ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-title: $tooltip ? $name">
+	<span n:if="!$url" n:class="kb-avatar, kb-avatar-initials, $class"
+		n:attr="role: $decorative ? null : img, aria-label: $decorative ? null : $name, aria-hidden: $decorative ? 'true', tabindex: $focusable ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-title: $tooltip ? $name">{kbInitials($name)}</span>
+{/define}
+
+{* Avatary členů boardu - prvních pět, zbytek jako „+3“ *}
+{define kbMembers, array $members, bool $focusable = false}
+	<span class="kb-members">
+		{foreach array_slice($members, 0, 5) as $member}
+			{include kbAvatar, member: $member, tooltip: true, focusable: $focusable}
+		{/foreach}
+		<span n:if="count($members) > 5" class="kb-avatar kb-avatar-more">+{count($members) - 5}</span>
+	</span>
+{/define}
+
+{* Postup (Progress) - lišta a procenta; $percent null = bez tiketů, nic se neukáže *}
+{define kbProgress, ?int $percent, bool $tooltip = false}
+	{var $tooltipText = '<span class="kb-tooltip-title">Hotovo ' . $percent . ' %</span>Hotové tikety celé, rozpracované podle kontrolních seznamů'}
+	<span n:if="$percent !== null" class="kb-progress"
+		n:attr="tabindex: $tooltip ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-html: $tooltip ? 'true', data-bs-title: $tooltip ? $tooltipText">
+		<progress n:class="$percent === 100 ? is-complete" value="{$percent}" max="100" aria-label="Hotovo z {$percent} %"></progress>
+		<span class="kb-progress-percent">{$percent} %</span>
+	</span>
+{/define}
+
+{* Přepínač pohledu - nástěnka / dlaždice a časová osa (persistentní parametr view komponenty) *}
+{define kbViewSwitch, string $view, string $listLabel, string $listIcon}
+	<div class="btn-group kb-view-switch" role="group" aria-label="Zobrazení">
+		<a n:href="this, view: null" n:class="btn, btn-sm, btn-outline-secondary, $view === '' ? active"
+			n:attr="aria-current: $view === '' ? 'page'">{kbIcon($listIcon)}<span>{$listLabel}</span></a>
+		<a n:href="this, view: timeline" n:class="btn, btn-sm, btn-outline-secondary, $view === 'timeline' ? active"
+			n:attr="aria-current: $view === 'timeline' ? 'page'">{kbIcon('chart-gantt')}<span>Časová osa</span></a>
+	</div>
+{/define}

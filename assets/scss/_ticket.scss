@@ -1,0 +1,890 @@
+@use 'tokens' as *;
+
+// Detail tiketu jako v Trellu (modal BoardControl, board.js)
+// Široký modal ve dvou sloupcích: vlevo název, tlačítka pro přidání a obsah tiketu, vpravo komentáře
+// a historie na zapuštěné ploše. Sloupce se posouvají samostatně, na menší obrazovce pod sebou.
+// Sloupec ikon nadpisů sekcí; obsah sekce (i text položek seznamu) začíná pod textem nadpisu
+$kb-ticket-icon-width: 20px;
+$kb-ticket-icon-gap: 10px;
+$kb-ticket-indent: $kb-ticket-icon-width + $kb-ticket-icon-gap;
+$kb-ticket-checkbox-size: 18px;
+$checklist-item-padding: 6px;
+
+// Na středu i pod zlomem sm (Bootstrap tam dává pevný okraj 0,5 rem); 100 % je bez posuvníku, 100vw s ním
+.kb-ticket-modal-dialog {
+	max-width: min(1200px, calc(100% - 32px));
+	margin: 40px auto 16px;
+}
+
+.kb-ticket-modal .modal-content {
+	overflow: hidden;
+
+	@media (min-width: 992px) {
+		height: min(88vh, 960px);
+	}
+}
+
+.kb-ticket-modal-content,
+.kb-ticket-detail {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+
+// Hostitel může tlačítkům odeslání v modalu dávat minimální šířku - malé formuláře detailu mají malá tlačítka jako v Trellu
+.kb-ticket-detail form [type='submit'] {
+	min-width: 0;
+}
+
+.kb-ticket-detail-topbar {
+	padding: 12px 16px;
+	border-bottom: 1px solid kb-var(line);
+}
+
+.kb-ticket-detail-topbar-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.kb-ticket-detail-topbar-actions {
+	display: flex;
+	gap: 4px;
+	margin-left: auto;
+}
+
+.kb-ticket-detail-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+
+	@media (min-width: 992px) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(320px, 40%);
+		overflow: hidden;
+	}
+}
+
+.kb-ticket-detail-main,
+.kb-ticket-detail-side {
+	@media (min-width: 992px) {
+		overflow-y: auto;
+	}
+}
+
+.kb-ticket-detail-main {
+	padding: 20px 24px 24px;
+}
+
+.kb-ticket-detail-side {
+	padding: 16px 20px 24px;
+	background: kb-var(surface-sunken);
+	border-top: 1px solid kb-var(line);
+
+	@media (min-width: 992px) {
+		border-top: 0;
+		border-left: 1px solid kb-var(line);
+	}
+}
+
+.kb-ticket-title-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.kb-ticket-complete {
+	flex: 0 0 auto;
+	margin-top: 6px;
+	text-decoration: none;
+}
+
+// Kolečko hotovo a zaškrtávací políčka kreslí CSS
+.kb-ticket-complete-mark {
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	font-size: 12px;
+	color: transparent;
+	border: 2px solid kb-var(text-muted);
+	border-radius: 50%;
+
+	.kb-ticket-complete:hover &,
+	.kb-ticket-complete:focus-visible & {
+		color: kb-var(success);
+		border-color: kb-var(success);
+	}
+
+	.is-completed & {
+		color: kb-var(on-dark);
+		background: kb-var(success);
+		border-color: kb-var(success);
+	}
+}
+
+.kb-ticket-checkbox {
+	display: inline-grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: $kb-ticket-checkbox-size;
+	height: $kb-ticket-checkbox-size;
+	font-size: 11px;
+	color: transparent;
+	background: kb-var(input-bg);
+	border: 1px solid kb-var(border);
+	border-radius: kb-var(radius-xs);
+
+	&.is-checked {
+		color: kb-var(on-dark);
+		background: kb-var(primary);
+		border-color: kb-var(primary);
+	}
+}
+
+$kb-ticket-title-padding-y: 2px;
+$kb-ticket-title-padding-x: 6px;
+
+// Text názvu lícuje s obsahem pod ním, podbarvení a rámeček pole přesahují doleva o odsazení
+.kb-ticket-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0 0 0 (-$kb-ticket-title-padding-x);
+	padding: $kb-ticket-title-padding-y $kb-ticket-title-padding-x;
+	font-size: 1.4rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: kb-var(heading);
+	overflow-wrap: anywhere;
+	cursor: text;
+	border-radius: var(--bs-border-radius);
+
+	&:focus-visible {
+		background: kb-var(tint-secondary);
+	}
+}
+
+.kb-ticket-title-form {
+	flex: 1 1 auto;
+	margin-left: -$kb-ticket-title-padding-x;
+}
+
+// Pole leží přesně na místě nadpisu - stejné písmo i odsazení, o rámeček méně (nic neposkočí)
+.kb-ticket-title-row textarea.kb-ticket-title-input {
+	min-height: 0;
+	padding: ($kb-ticket-title-padding-y - 1px) ($kb-ticket-title-padding-x - 1px);
+	font-size: 1.4rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: kb-var(heading);
+	resize: none;
+	overflow: hidden;
+}
+
+.kb-ticket-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 20px $kb-ticket-indent;
+}
+
+// Popovery tlačítek (štítky, termín, kontrolní seznam, členové)
+.kb-ticket-popover {
+	width: 304px;
+	max-width: calc(100vw - 32px);
+	max-height: min(70vh, 560px);
+	padding: 12px;
+	overflow-y: auto;
+
+	// Kalendář (flatpickr static) se vykreslí pod polem v popoveru - nesmí ho oříznout
+	&[data-kb-ticket-popover="dates"] {
+		width: 340px;
+		max-height: none;
+		overflow: visible;
+	}
+}
+
+.kb-ticket-popover-title {
+	margin-bottom: 12px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: kb-var(text-muted);
+	text-align: center;
+}
+
+.kb-ticket-popover-list {
+	display: grid;
+	gap: 4px;
+	margin: 0 0 8px;
+	padding: 0;
+	list-style: none;
+}
+
+.kb-ticket-popover-label {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 4px;
+
+	// Najetí jen o odstín zvýrazní barvu štítku, řádek se nepodbarví
+	.kb-ticket-popover-check:hover,
+	.kb-ticket-popover-check:focus-visible {
+		background: none;
+
+		.kb-ticket-label {
+			background: color-mix(in srgb, var(--kb-label-color) 90%, kb-var(text-strong));
+		}
+	}
+
+	.kb-ticket-label-form {
+		grid-column: 1 / -1;
+	}
+}
+
+.kb-ticket-popover-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px;
+	color: kb-var(text);
+	text-decoration: none;
+	border-radius: var(--bs-border-radius);
+
+	&:hover,
+	&:focus-visible {
+		color: kb-var(text);
+		background: kb-var(tint-secondary);
+	}
+}
+
+.kb-ticket-popover-name {
+	flex: 1 1 auto;
+}
+
+.kb-ticket-popover-search {
+	margin-bottom: 8px;
+}
+
+.kb-ticket-popover-empty {
+	margin: 0 0 8px;
+	font-size: 0.875rem;
+	color: kb-var(text-muted);
+	text-align: center;
+}
+
+.kb-ticket-popover-form,
+.kb-ticket-label-form {
+	display: grid;
+	// Bez omezení by se sloupec roztáhl podle pole s kalendářem (flatpickr) a přetekl popover
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+
+	.flatpickr-wrapper {
+		display: block;
+	}
+}
+
+// Popisek drží u svého pole (mezera pod ním je z .form-label), mezi poli je mezera formuláře
+.kb-ticket-popover-field {
+	min-width: 0;
+}
+
+.kb-ticket-label-form {
+	margin: 8px 0;
+}
+
+.kb-ticket-popover-buttons {
+	display: flex;
+	gap: 8px;
+}
+
+// Štítek - barvu dává data (--kb-label-color z board.js), text je tmavý v obou režimech
+.kb-ticket-label {
+	display: inline-flex;
+	align-items: center;
+	min-width: 48px;
+	height: 32px;
+	padding: 0 12px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: kb-var(on-pastel-strong);
+	white-space: nowrap;
+	background: var(--kb-label-color, kb-var(tint-secondary));
+	// Štítek je chip - zaoblení pill
+	border-radius: var(--bs-border-radius-pill);
+}
+
+.kb-ticket-label-wide {
+	flex: 1 1 auto;
+}
+
+.kb-ticket-label-sm {
+	min-width: 40px;
+	height: 18px;
+	padding: 0 8px;
+	font-size: 0.7rem;
+}
+
+.kb-ticket-label-colors {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.kb-ticket-label-color {
+	position: relative;
+	height: 32px;
+	background: var(--kb-label-color);
+	border-radius: var(--bs-border-radius-pill);
+	cursor: pointer;
+
+	input {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	&:has(input:checked) {
+		outline: 2px solid kb-var(text-strong);
+		outline-offset: 2px;
+	}
+
+	&:has(input:focus-visible) {
+		outline: 2px solid kb-var(primary);
+		outline-offset: 2px;
+	}
+}
+
+// Členové, štítky a termín pod tlačítky
+.kb-ticket-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+	margin: 0 0 24px $kb-ticket-indent;
+}
+
+.kb-ticket-meta-label {
+	margin-bottom: 6px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: kb-var(text-muted);
+}
+
+.kb-ticket-meta-value {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.kb-ticket-meta-avatar {
+	width: 32px;
+	height: 32px;
+	border: 0;
+}
+
+// Plus u členů je kulaté jako avatary vedle něj
+.btn.kb-ticket-meta-add-member {
+	border-radius: 50%;
+}
+
+.kb-ticket-dates-button .kb-icon {
+	margin-left: 4px;
+}
+
+.kb-ticket-due-status {
+	padding: 0 6px;
+	font-size: 0.7rem;
+	font-weight: 600;
+	border-radius: var(--bs-border-radius-sm);
+
+	&.is-complete {
+		color: kb-var(success-ink);
+		background: color-mix(in srgb, kb-var(success) 18%, transparent);
+	}
+
+	&.is-overdue {
+		color: kb-var(danger);
+		background: color-mix(in srgb, kb-var(danger) 14%, transparent);
+	}
+
+	&.is-soon {
+		color: kb-var(warning-ink);
+		background: color-mix(in srgb, kb-var(warning) 20%, transparent);
+	}
+}
+
+// Sekce (popis, kontrolní seznamy, přílohy) - nadpis s ikonou, obsah odsazený pod text nadpisu
+.kb-ticket-section {
+	margin-bottom: 28px;
+
+	> .kb-ticket-inline-form,
+	> .kb-ticket-text,
+	> .kb-ticket-checklist-add,
+	> .kb-ticket-attachments {
+		margin-left: $kb-ticket-indent;
+	}
+
+	// Zaškrtávátka ve sloupci ikon - podbarvení položky přesahuje o svůj padding
+	> .kb-ticket-checklist-items {
+		margin-inline: -$checklist-item-padding;
+	}
+}
+
+.kb-ticket-section-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	// Výška tlačítka Upravit, které se při úpravě skryje - nadpis jinak poskočí
+	min-height: kb-var(control-height);
+	margin-bottom: 8px;
+}
+
+// Vzhled dává .kb-section-title, tady jen zarovnání ikony s obsahem tiketu
+.kb-ticket-section-title {
+	flex: 1 1 auto;
+	gap: $kb-ticket-icon-gap;
+	overflow-wrap: anywhere;
+
+	.kb-icon {
+		width: $kb-ticket-icon-width;
+		color: kb-var(text-muted);
+	}
+}
+
+.kb-ticket-checklist .kb-ticket-section-title[tabindex] {
+	cursor: text;
+}
+
+.kb-ticket-checklist-title-form {
+	flex: 1 1 100%;
+}
+
+.kb-ticket-section-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.kb-ticket-text {
+	overflow-wrap: anywhere;
+}
+
+.kb-ticket-description-text {
+	cursor: text;
+}
+
+.kb-ticket-inline-form textarea {
+	resize: vertical;
+}
+
+.kb-ticket-inline-buttons {
+	display: flex;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+// Otevřené prázdné pole (popis) ukáže tlačítka až po kliknutí do něj
+[data-kb-inline-edit-open]:not(:focus-within):has(textarea:placeholder-shown) .kb-ticket-inline-buttons {
+	display: none;
+}
+
+// Kontrolní seznam - procenta a lišta, položky s odškrtnutím, skrytí hotových (hide-done).
+// Stejná lišta je postup projektu (@progress.latte) na dlaždici a v hlavičce boardu.
+.kb-ticket-checklist-progress,
+.kb-progress {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+
+	progress {
+		flex: 1 1 auto;
+		height: 8px;
+		appearance: none;
+		background: kb-var(tint-secondary);
+		border: 0;
+		border-radius: var(--bs-border-radius-pill);
+		overflow: hidden;
+
+		&::-webkit-progress-bar {
+			background: kb-var(tint-secondary);
+		}
+
+		&::-webkit-progress-value {
+			background: kb-var(primary);
+		}
+
+		&::-moz-progress-bar {
+			background: kb-var(primary);
+		}
+
+		&.is-complete::-webkit-progress-value {
+			background: kb-var(success);
+		}
+
+		&.is-complete::-moz-progress-bar {
+			background: kb-var(success);
+		}
+	}
+}
+
+.kb-ticket-checklist-progress {
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.kb-progress {
+	gap: 8px;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: kb-var(text-muted);
+	white-space: nowrap;
+
+	progress {
+		width: 120px;
+	}
+
+	// V plné hlavičce boardu jen krátká lišta, na dlaždici přes celou šířku
+	.kb-toolbar & progress {
+		width: 64px;
+	}
+}
+
+// Slot snippetu se v hlavičce natáhne na výšku řádku - lištu do středu jako ostatní akce
+.kb-progress-slot {
+	display: flex;
+	align-items: center;
+
+	&:empty {
+		display: none;
+	}
+}
+
+.kb-tile-overdue {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: 6px;
+	color: kb-var(danger);
+}
+
+// Procenta ve sloupci ikon, lišta od textu nadpisu; delší „100 %“ přesáhne doleva
+.kb-ticket-checklist-percent {
+	display: flex;
+	flex: none;
+	// flex-end pošle přetečení doleva, text-align by ho nechal přetéct na lištu
+	justify-content: flex-end;
+	width: $kb-ticket-indent - 6px;
+	white-space: nowrap;
+	font-size: 0.75rem;
+	color: kb-var(text-muted);
+}
+
+.kb-ticket-checklist-items {
+	margin-bottom: 8px;
+	padding: 0;
+	list-style: none;
+}
+
+.kb-ticket-checklist-item {
+	display: flex;
+	align-items: flex-start;
+	gap: $kb-ticket-icon-gap;
+	padding: 4px $checklist-item-padding;
+	border-radius: var(--bs-border-radius);
+
+	&:hover,
+	&:focus-within {
+		background: kb-var(tint-secondary);
+	}
+
+	.kb-ticket-inline-form {
+		flex: 1 1 auto;
+	}
+
+	.hide-done &.is-done {
+		display: none;
+	}
+}
+
+.kb-ticket-check {
+	display: flex;
+	flex: none;
+	justify-content: center;
+	width: $kb-ticket-icon-width;
+	// Zaškrtávátko na střed prvního řádku textu položky
+	padding-top: 4px;
+	text-decoration: none;
+}
+
+.kb-ticket-checklist-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding-top: 2px;
+	overflow-wrap: anywhere;
+	cursor: text;
+
+	.is-done & {
+		color: kb-var(text-muted);
+		text-decoration: line-through;
+	}
+}
+
+// Položka je jeden řádek (Enter ukládá) - roste s textem (autoGrow); jeden řádek je vysoký jako input
+.kb-ticket-checklist textarea.form-control {
+	min-height: 0;
+	padding-block: calc((kb-var(control-height) - 1.4em - 2px) / 2);
+}
+
+// Komu položka patří (@ v položce jako v Trellu)
+.kb-ticket-checklist-assignee {
+	width: 24px;
+	height: 24px;
+	margin-top: 1px;
+	border: 0;
+}
+
+.kb-ticket-checklist-delete {
+	visibility: hidden;
+
+	.kb-ticket-checklist-item:hover &,
+	.kb-ticket-checklist-item:focus-within & {
+		visibility: visible;
+	}
+}
+
+.kb-ticket-checklist-add {
+	> summary {
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+	}
+
+	&[open] > summary {
+		display: none;
+	}
+}
+
+// Přílohy - náhled obrázku, jinak přípona souboru
+.kb-ticket-attachments {
+	display: grid;
+	gap: 8px;
+	padding: 0;
+	list-style: none;
+}
+
+.kb-ticket-attachment {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px;
+	border-radius: var(--bs-border-radius);
+
+	&:hover {
+		background: kb-var(tint-secondary);
+	}
+}
+
+.kb-ticket-attachment-preview {
+	display: grid;
+	flex: 0 0 80px;
+	place-items: center;
+	height: 56px;
+	overflow: hidden;
+	background: kb-var(tint-secondary);
+	border-radius: var(--bs-border-radius);
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.kb-ticket-attachment-ext {
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: kb-var(text-muted);
+}
+
+.kb-ticket-attachment-info {
+	display: grid;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.kb-ticket-attachment-name {
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.kb-ticket-attachment-meta {
+	font-size: 0.75rem;
+	color: kb-var(text-muted);
+}
+
+// Komentáře a aktivita
+.kb-ticket-side-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.kb-ticket-comment-form {
+	display: grid;
+	gap: 6px;
+	margin-bottom: 20px;
+
+	textarea {
+		resize: vertical;
+	}
+}
+
+// Našeptávač označení - pod polem v toku stránky, posuvný sloupec by ho jinak ořízl
+.kb-mention-menu.dropdown-menu {
+	position: static;
+	width: 100%;
+
+	.dropdown-item {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.kb-avatar {
+		width: 24px;
+		height: 24px;
+		border: 0;
+	}
+}
+
+.kb-mentions {
+	display: grid;
+	gap: 4px;
+}
+
+.kb-mention-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+
+	.kb-avatar {
+		width: 24px;
+		height: 24px;
+		margin-right: -6px;
+		border: 0;
+	}
+}
+
+// Více označených kolegů pod sebou - zaškrtávátka Založit úkol ve sloupci
+.kb-mentions-comment {
+	grid-template-columns: max-content minmax(0, 1fr);
+	align-items: center;
+	gap: 8px 12px;
+
+	.kb-mention-row {
+		display: contents;
+	}
+
+	.kb-mention {
+		justify-self: start;
+	}
+}
+
+.kb-ticket-inline-form .kb-mentions {
+	margin-top: 6px;
+}
+
+// Označení pod polem jako ostatní ovládání formuláře, ne jako text
+.kb-mentions {
+	font-size: 0.875rem;
+}
+
+// Označený kolega - v textu komentáře i popisu, pod polem a u položky seznamu stejně
+.kb-mention {
+	padding: 1px 8px;
+	font-weight: 600;
+	color: kb-var(primary);
+	background: color-mix(in srgb, kb-var(primary) 10%, transparent);
+	border-radius: var(--bs-border-radius-pill);
+}
+
+.kb-ticket-feed {
+	display: grid;
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kb-ticket-feed-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+
+	time {
+		font-size: 0.75rem;
+		color: kb-var(text-muted);
+	}
+
+	.hide-details &.kb-ticket-feed-activity {
+		display: none;
+	}
+}
+
+.kb-ticket-feed-avatar {
+	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
+	border: 0;
+}
+
+.kb-ticket-feed-body {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+
+.kb-ticket-feed-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.kb-ticket-feed-edited {
+	font-size: 0.75rem;
+	color: kb-var(text-muted);
+}
+
+.kb-ticket-comment-text {
+	margin-top: 4px;
+	padding: 8px 12px;
+	background: kb-var(surface);
+	border: 1px solid kb-var(line);
+	border-radius: var(--bs-border-radius-lg);
+	box-shadow: kb-var(shadow-card);
+}
+
+.kb-ticket-comment-actions .btn-link {
+	padding: 0 4px;
+	font-size: 0.75rem;
+	color: kb-var(text-muted);
+}
+
+// Fajfka u vybraného člena v popoveru Členové
+.kb-ticket-popover-mark {
+	margin-left: auto;
+	color: kb-var(primary);
+}

@@ -1,0 +1,142 @@
+{*
+	Časová osa (Ganttův diagram) tiketů - TimelineBuilder. Na boardu skupiny = sloupce a pruh otevře
+	detail tiketu (AJAX), na přehledu skupiny = boardy a pruh vede na tiket v jeho boardu. Nahoře řádek
+	značek projektu (TimelineMarkerProvider, třeba schůzky). Pozice a šířky jsou ve dnech v data
+	atributech, CSS proměnné z nich nastaví JS; přetažení pruhu posílá POST na $datesUrl.
+	Parametry: $timeline, $refreshUrl (přehled - obnova po změně jinde, board má vlastní), $datesUrl,
+	$ticketLink (Closure(Ticket): string), $ticketLinkAjax, $groupLink (Closure(Board): string, přehled),
+	$markerTitle, $markerIcon
+*}
+{import '@parts.latte'}
+{varType ADT\Kanbadt\Model\Timeline\Timeline $timeline}
+{varType ?string $refreshUrl}
+{varType string $datesUrl}
+{varType Closure $ticketLink}
+{varType bool $ticketLinkAjax}
+{varType ?Closure $groupLink}
+{varType string $markerTitle}
+{varType string $markerIcon}
+<div class="kb-timeline" data-kb-timeline data-kb-days="{$timeline->days}" data-kb-today="{$timeline->today}"
+	data-kb-range-start="{$timeline->start|date:'Y-m-d'}" data-kb-signal-dates="{$datesUrl}" n:attr="data-kb-signal-refresh: $refreshUrl">
+	<div class="kb-timeline-toolbar">
+		<div class="btn-group btn-group-sm kb-view-switch" role="group" aria-label="Měřítko">
+			<button type="button" class="btn btn-outline-secondary" data-kb-timeline-zoom="days">Dny</button>
+			<button type="button" class="btn btn-outline-secondary" data-kb-timeline-zoom="weeks">Týdny</button>
+			<button type="button" class="btn btn-outline-secondary" data-kb-timeline-zoom="months">Měsíce</button>
+		</div>
+		<button type="button" class="btn btn-sm btn-outline-secondary" data-kb-timeline-today>
+			{kbIcon('calendar-day')}Dnes
+		</button>
+		<span n:if="!$timeline->hasBars()" class="kb-timeline-hint">
+			Žádný tiket zatím nemá začátek ani termín. Nastavíte je v detailu tiketu tlačítkem Termín.
+		</span>
+		<span n:if="$timeline->hasBars()" class="kb-timeline-hint">Pruh přetáhněte na jiné dny, okraj pruhu změní začátek nebo termín.</span>
+	</div>
+
+	<div class="kb-timeline-scroll" data-kb-timeline-scroll>
+		<div class="kb-timeline-grid">
+			<div class="kb-timeline-head">
+				<div class="kb-timeline-side kb-timeline-corner">Tiket</div>
+				<div class="kb-timeline-scale">
+					<div class="kb-timeline-months">
+						<span n:foreach="$timeline->getMonths() as $month" class="kb-timeline-month" data-kb-span="{$month['span']}">
+							<span>{$month['label']}</span>
+						</span>
+					</div>
+					<div class="kb-timeline-weeks">
+						<span n:foreach="$timeline->getWeeks() as $week" class="kb-timeline-week">{$week|date:'j. n.'}</span>
+					</div>
+					<div class="kb-timeline-days">
+						<span n:foreach="$timeline->getDays() as $i => $day" n:class="kb-timeline-day, $day['weekend'] ? is-weekend, $i === $timeline->today ? is-today"
+							data-kb-date="{$day['date']|date:'Y-m-d'}"><b>{$day['date']|date:'j'}</b>{$day['weekday']}</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="kb-timeline-body">
+				{* Značky projektu (schůzky, milníky …) v den konání *}
+				<section n:if="$timeline->markers" class="kb-timeline-group kb-timeline-markers" data-kb-timeline-group="markers">
+					<div class="kb-timeline-row kb-timeline-group-row">
+						<div class="kb-timeline-side">
+							<span class="kb-timeline-group-title">{kbIcon($markerIcon)} {$markerTitle}</span>
+						</div>
+						<div class="kb-timeline-track">
+							{foreach $timeline->markers as $position}
+								{var $marker = $position->marker}
+								{if $marker->url}
+									<a href="{$marker->url}" class="kb-timeline-marker" data-kb-timeline-marker data-kb-start="{$position->day}" data-kb-span="1"
+										data-bs-toggle="tooltip" data-bs-title="{$marker->tooltip}" aria-label="{$marker->title}">{kbIcon($markerIcon)}</a>
+								{else}
+									<span class="kb-timeline-marker" data-kb-timeline-marker data-kb-start="{$position->day}" data-kb-span="1" tabindex="0"
+										data-bs-toggle="tooltip" data-bs-title="{$marker->tooltip}" aria-label="{$marker->title}">{kbIcon($markerIcon)}</span>
+								{/if}
+							{/foreach}
+						</div>
+					</div>
+				</section>
+
+				<section n:foreach="$timeline->groups as $group" class="kb-timeline-group" data-kb-timeline-group="{$group->key}">
+					<div class="kb-timeline-row kb-timeline-group-row">
+						<div class="kb-timeline-side">
+							<button type="button" class="btn kb-btn-icon kb-btn-xs kb-btn-ghost kb-timeline-toggle" data-kb-timeline-group-toggle aria-expanded="true">
+								{kbIcon('chevron-down')}<span class="visually-hidden">Sbalit nebo rozbalit {$group->title}</span>
+							</button>
+							{if $group->board && $groupLink}
+								<a href="{$groupLink($group->board)}" class="kb-timeline-group-title">{$group->title}</a>
+							{else}
+								<span class="kb-timeline-group-title">{$group->title}</span>
+							{/if}
+							<span class="kb-timeline-group-metas">
+								<span n:if="$group->progress !== null" class="kb-timeline-group-meta">{$group->progress} % hotovo</span>
+								<span n:if="$group->unscheduled" class="kb-timeline-group-meta" tabindex="0" data-bs-toggle="tooltip"
+									data-bs-title="Tikety bez začátku i termínu na ose nejsou">+{$group->unscheduled} bez termínu</span>
+							</span>
+						</div>
+						<div class="kb-timeline-track">
+							<span n:if="$group->bars" class="kb-timeline-summary" data-kb-start="{$group->getSummaryStart()}" data-kb-span="{$group->getSummarySpan()}"
+								data-kb-progress="{$group->progress ?? 0}" aria-hidden="true"></span>
+						</div>
+					</div>
+
+					{foreach $group->bars as $bar}
+						{var $ticket = $bar->ticket}
+						{var $start = $ticket->getStartDate()}
+						{var $due = $ticket->getDueDate()}
+						{var $label = $ticket->getLabels()->first() ?: null}
+						{var $url = $ticketLink($ticket)}
+						{var $memberIds = array_map(fn ($member) => $member->getId(), array_values($ticket->getMembers()->toArray()))}
+						{var $tooltip = '<span class="kb-tooltip-title">' . htmlspecialchars($ticket->getTitle()) . '</span>' . ($start ? 'Začátek ' . ($start|date:'j. n. Y') : '') . ($start && $due ? ', ' : '') . ($due ? 'termín ' . ($due|date:'j. n. Y') : '') . ($ticket->isCompleted() ? ' (hotovo)' : ($bar->overdue ? ' (po termínu)' : ''))}
+						<div n:class="kb-timeline-row, $ticket->isCompleted() ? is-completed" data-kb-ticket-id="{$ticket->getId()}" data-kb-member-ids="{json_encode($memberIds)}">
+							<div class="kb-timeline-side">
+								<a href="{$url}" class="kb-timeline-ticket" n:attr="data-kb-ajax: $ticketLinkAjax ? get">
+									<span n:if="$ticket->isCompleted()" class="kb-card-done">{kbIcon('circle-check')}</span>
+									<span class="kb-timeline-ticket-title">{$ticket->getTitle()}</span>
+									<span n:if="$group->board" class="kb-timeline-ticket-lane">{$ticket->getLane()->getName()}</span>
+								</a>
+								<span n:if="count($ticket->getMembers())" class="kb-timeline-avatars">
+									{foreach kbSortMembers($ticket->getMembers()) as $member}
+										{include kbAvatar, member: $member, class: 'kb-timeline-avatar', tooltip: true, focusable: true}
+									{/foreach}
+								</span>
+							</div>
+							<div class="kb-timeline-track">
+								<a href="{$url}" n:class="kb-timeline-bar, $ticket->isCompleted() ? is-completed, $bar->overdue ? is-overdue, $bar->clippedStart ? is-clipped-start, $bar->clippedEnd ? is-clipped-end, $label ? has-label"
+									data-kb-timeline-bar="{$ticket->getId()}" data-kb-start="{$bar->start}" data-kb-span="{$bar->span}"
+									data-kb-start-date="{$start|date:'Y-m-d'}" data-kb-due-date="{$due|date:'Y-m-d'}" draggable="false"
+									n:attr="data-kb-label-color: $label?->getColor()->hex(), data-kb-ajax: $ticketLinkAjax ? get" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="{$tooltip}">
+									<span class="kb-timeline-handle is-start" data-kb-timeline-handle="start" aria-hidden="true"></span>
+									<span class="kb-timeline-bar-title">
+										<span n:if="$ticket->isCompleted()">{kbIcon('check')}</span>{$ticket->getTitle()}
+									</span>
+									<span class="kb-timeline-bar-dates" data-kb-timeline-bar-dates aria-hidden="true"></span>
+									<span class="kb-timeline-handle is-end" data-kb-timeline-handle="end" aria-hidden="true"></span>
+								</a>
+							</div>
+						</div>
+					{/foreach}
+				</section>
+				<span class="kb-timeline-today" aria-hidden="true"></span>
+			</div>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,42 @@
+@use 'sass:map';
+@use 'sass:string';
+
+// Barvy a rozměry knihovny jsou CSS proměnné --kb-*, které knihovna nikde nenastavuje: bez nich
+// platí výchozí hodnota z Bootstrapu (--bs-*), vyhodnocená až u prvku, takže sedí světlý i tmavý
+// režim ([data-bs-theme=dark]). Projekt je přemapuje na své tokeny kdekoli nad komponentou, např.
+//   :root { --kb-primary: var(--app-primary); --kb-surface: var(--app-surface); }
+$fallbacks: (
+	primary: 'var(--bs-primary)',
+	success: 'var(--bs-success)',
+	success-ink: 'var(--bs-success-text-emphasis)',
+	warning: 'var(--bs-warning)',
+	warning-ink: 'var(--bs-warning-text-emphasis)',
+	danger: 'var(--bs-danger)',
+	text: 'var(--bs-body-color)',
+	text-strong: 'var(--bs-emphasis-color)',
+	text-muted: 'var(--bs-secondary-color)',
+	heading: 'var(--bs-emphasis-color)',
+	surface: 'var(--bs-body-bg)',
+	surface-sunken: 'var(--bs-tertiary-bg)',
+	tint-primary: 'var(--bs-primary-bg-subtle)',
+	tint-secondary: 'var(--bs-secondary-bg)',
+	line: 'var(--bs-border-color-translucent)',
+	border: 'var(--bs-border-color)',
+	input-bg: 'var(--bs-body-bg)',
+	// Text na pastelové barvě štítku - tmavý v obou režimech (štítky mají stejnou paletu)
+	on-pastel-strong: '#172b4d',
+	on-dark: 'var(--bs-white, #fff)',
+	shadow-card: 'var(--bs-box-shadow-sm)',
+	shadow-soft: 'var(--bs-box-shadow)',
+	radius-xs: 'var(--bs-border-radius-sm)',
+	font-sm: '0.875rem',
+	// Výška malého ovládacího prvku (btn-sm, form-control-sm)
+	control-height: 'calc(1.5em + 0.5rem + calc(var(--bs-border-width) * 2))',
+);
+
+@function kb-var($name) {
+	@if not map.has-key($fallbacks, $name) {
+		@error 'Neznámý token KanbADT: #{$name}';
+	}
+	@return string.unquote('var(--kb-#{$name}, #{map.get($fallbacks, $name)})');
+}

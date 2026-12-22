@@ -1,0 +1,367 @@
+@use 'tokens' as *;
+
+// Board s tikety a dlaždice boardů (BoardControl, BoardListControl)
+// Sloupce jsou šedé plochy (tint-secondary), tikety na nich bílé karty jako v Trellu. Board se
+// posouvá vodorovně, sloupce rostou s počtem tiketů. Přetahování: board.js (SortableJS).
+$kb-lane-width: 272px;
+
+.kb-board-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 16px;
+}
+
+.kb-tile {
+	display: grid;
+	align-content: start;
+	gap: 10px;
+	min-height: 128px;
+	padding: 16px;
+	color: kb-var(text);
+	text-decoration: none;
+	background: kb-var(surface);
+	border: 1px solid kb-var(line);
+	border-radius: var(--bs-border-radius-lg);
+	box-shadow: kb-var(shadow-card);
+	transition: border-color .15s;
+
+	&:hover,
+	&:focus-visible {
+		color: kb-var(text);
+		border-color: kb-var(border);
+	}
+}
+
+.kb-tile-name {
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: kb-var(heading);
+	overflow-wrap: anywhere;
+}
+
+.kb-tile-meta {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.875rem;
+	color: kb-var(text-muted);
+}
+
+.kb-members {
+	display: inline-flex;
+	align-items: center;
+
+	.kb-avatar + .kb-avatar {
+		margin-left: -6px;
+	}
+
+	// Iniciály se pod sousedním avatarem uříznou, fotka ne - u nich se překrývají jen okraje
+	.kb-avatar-initials + .kb-avatar {
+		margin-left: -2px;
+	}
+
+	// Na telefonu by v hlavičce boardu ubraly místo názvu, členy ukáže Upravit projekt
+	.kb-toolbar & {
+		@media (max-width: 575.98px) {
+			display: none;
+		}
+	}
+}
+
+.kb-avatar {
+	width: 28px;
+	height: 28px;
+	flex: 0 0 auto;
+	object-fit: cover;
+	border: 2px solid kb-var(surface);
+	border-radius: 50%;
+}
+
+.kb-avatar-more {
+	display: inline-grid;
+	place-items: center;
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: kb-var(text-muted);
+	background: kb-var(tint-secondary);
+}
+
+.kb-empty {
+	display: grid;
+	justify-items: center;
+	gap: 0.5rem;
+	max-width: 560px;
+	margin: 3rem auto;
+	padding: 2rem;
+	text-align: center;
+	color: kb-var(text-muted);
+	border: 1px dashed kb-var(border);
+	border-radius: var(--bs-border-radius-lg);
+
+	strong {
+		font-size: 1.05rem;
+		color: kb-var(text-strong);
+	}
+}
+
+.kb-empty-icon {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	font-size: 1.25rem;
+	color: kb-var(primary);
+	background: color-mix(in srgb, kb-var(primary) 12%, transparent);
+	border-radius: 50%;
+}
+
+.kb-board {
+	overflow-x: auto;
+	padding-bottom: 12px;
+}
+
+.kb-lanes {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.kb-lane,
+.kb-lane-new {
+	flex: 0 0 min(#{$kb-lane-width}, 85vw);
+}
+
+.kb-lane {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px;
+	background: kb-var(tint-secondary);
+	border-radius: var(--bs-border-radius-lg);
+
+	&.is-ghost {
+		opacity: 0.4;
+	}
+}
+
+.kb-lane-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 2px 0 0 6px;
+	cursor: grab;
+}
+
+.kb-lane-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: kb-var(heading);
+	overflow-wrap: anywhere;
+}
+
+.kb-lane-count {
+	font-size: 0.8rem;
+	color: kb-var(text-muted);
+}
+
+// Prázdný sloupec musí mít kam pustit tiket
+.kb-lane-tickets {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 8px;
+
+	&:not(:has([data-kb-ticket-id])) {
+		min-height: 32px;
+	}
+}
+
+.kb-card {
+	display: grid;
+	gap: 6px;
+	padding: 8px 10px;
+	color: kb-var(text);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	background: kb-var(surface);
+	border: 1px solid kb-var(line);
+	border-radius: var(--bs-border-radius);
+	box-shadow: kb-var(shadow-card);
+	cursor: pointer;
+	user-select: none;
+
+	&:hover,
+	&:focus-visible {
+		color: kb-var(text);
+		border-color: kb-var(border);
+	}
+
+	&.is-ghost {
+		opacity: 0.4;
+	}
+
+	&.is-dragged {
+		box-shadow: kb-var(shadow-soft);
+		transform: rotate(2deg);
+	}
+}
+
+.kb-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.8rem;
+	color: kb-var(text-muted);
+}
+
+.kb-card-due {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+
+	&.is-overdue,
+	&.is-soon,
+	&.is-complete {
+		padding: 0 6px;
+		border-radius: var(--bs-border-radius-sm);
+	}
+
+	&.is-overdue {
+		color: kb-var(danger);
+		background: color-mix(in srgb, kb-var(danger) 12%, transparent);
+	}
+
+	&.is-soon {
+		color: kb-var(warning-ink);
+		background: color-mix(in srgb, kb-var(warning) 18%, transparent);
+	}
+
+	&.is-complete {
+		color: kb-var(success-ink);
+		background: color-mix(in srgb, kb-var(success) 16%, transparent);
+	}
+}
+
+.kb-card-done {
+	margin-right: 6px;
+	color: kb-var(success);
+}
+
+// Zalomený název hotového tiketu pokračuje pod textem, ne pod fajfkou
+.kb-card.is-completed .kb-card-title {
+	display: flex;
+	align-items: baseline;
+
+	.kb-card-done {
+		flex: none;
+	}
+}
+
+.kb-card-labels {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.kb-card-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+
+	&.is-complete {
+		padding: 0 6px;
+		color: kb-var(success-ink);
+		background: color-mix(in srgb, kb-var(success) 16%, transparent);
+		border-radius: var(--bs-border-radius-sm);
+	}
+}
+
+.kb-card-members {
+	display: flex;
+	margin-left: auto;
+
+	.kb-avatar + .kb-avatar {
+		margin-left: -6px;
+	}
+
+	// Iniciály se pod sousedním avatarem uříznou, fotka ne - u nich se překrývají jen okraje
+	.kb-avatar-initials + .kb-avatar {
+		margin-left: -2px;
+	}
+}
+
+.kb-card-avatar {
+	width: 24px;
+	height: 24px;
+}
+
+// Přidání tiketu a sloupce: tlačítko rozbalí formulář (details), otevřený formulář tlačítko schová
+.kb-lane-add,
+.kb-lane-new {
+	> summary {
+		width: 100%;
+		justify-content: flex-start;
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+	}
+
+	&[open] > summary {
+		display: none;
+	}
+}
+
+.kb-lane-new {
+	> summary {
+		background: color-mix(in srgb, kb-var(tint-secondary) 60%, transparent);
+	}
+
+	&[open] {
+		padding: 8px;
+		background: kb-var(tint-secondary);
+		border-radius: var(--bs-border-radius-lg);
+	}
+}
+
+.kb-lane-add-form {
+	display: grid;
+	gap: 8px;
+}
+
+.kb-lane-add-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.kb-mine-filter {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	white-space: nowrap;
+
+	// Bootstrap posouvá přepínač o margin-top dolů z řádku
+	.form-check-input {
+		margin-top: 0;
+	}
+
+	// Písmo jako malá tlačítka lišty
+	.form-check-label {
+		font-size: kb-var(font-sm);
+	}
+
+}
+
+// Přejmenování sloupce na místě (menu sloupce → Přejmenovat)
+.kb-lane-rename-form {
+	flex: 1 1 auto;
+	min-width: 0;
+	cursor: auto;
+}
