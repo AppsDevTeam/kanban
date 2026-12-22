@@ -75,6 +75,7 @@ kanbadt:
 	defaultLanes: [K řešení, Rozpracováno, Hotovo]
 	tasks: false        # u označení kolegy zaškrtávátko „Založit úkol“ (úkoly dělá projekt v událostech)
 	icons: svg          # svg (vestavěné) | fontawesome | služba typu IconRenderer
+	classes: []         # náhrada tříd drobných prvků třídami projektu (kb-btn-ghost: btn-ghost …)
 ```
 
 ## Služby (`ADT\Kanbadt\Model`)
@@ -152,7 +153,10 @@ public function createComponentBoard(BoardControlFactory $factory): BoardControl
 
 `{control board}` vykreslí lištu (přepínač Nástěnka / Časová osa, postup, členové, Jen moje
 tikety), board nebo osu a modal detailu tiketu. `setViewSwitch(false)` lištu přepínače
-vynechá (projekt má vlastní, třeba s dalším pohledem). Persistentní parametr `view`
+vynechá (projekt má vlastní, třeba s dalším pohledem). `setSeparateToolbar()` vynechá
+postup, členy a Jen moje tikety, projekt je vykreslí jinde `{control board:toolbar}`
+(`renderToolbar()`, obal `.kb-toolbar-contents` s `display: contents`); při AJAXu je
+render() kreslí dál, aby šel překreslit snippet `progress`. Persistentní parametr `view`
 (`''` | `timeline`), otevřený tiket je parametr `ticket` (v adrese `<komponenta>-ticket`),
 s ním komponenta vykreslí detail rovnou a JS modal otevře.
 
@@ -182,11 +186,11 @@ Hlášky (`$onMessage` - `callable(string $text, string $type): void`): výchoz�
 
 `create(list<Board> $boards, Member $me, callable(Board, ?Ticket): string $boardLink)` - dlaždice
 boardů (počet tiketů, po termínu, postup, členové) nebo přehledová časová osa všech boardů
-(`view = timeline`). Signály `timelineDates`, `refresh`. Prázdný seznam = výzva (text nastaví `setEmptyText()`).
+(`view = timeline`). Signály `timelineDates`, `refresh`. Prázdný seznam = výzva (nadpis a text nastaví `setEmptyText($text, $title)`).
 
 ### Ikony
 
-`IconRenderer::render(string $name): Html`; v šablonách `{kbIcon 'plus'}` (funkce `kbIcon()`).
+`IconRenderer::render(string $name, ?bool $solid = null): Html`; v šablonách `{kbIcon('plus')}`, plná varianta `{kbIcon('chevron-down', true)}`. Třída navíc přímo na ikoně: `{kbIcon('check')->appendAttribute('class', 'x')}`.
 Jména jsou jména Font Awesome: plus, xmark, ellipsis, clock, comment, square-check, paperclip, tag,
 user, align-left, trash, link, download, chevron-down, check, circle-check, gear, video, table-columns,
 chart-gantt, calendar-day, pen, ticket, table-cells-large. `SvgIcons` (výchozí, vlastní SVG) /
@@ -198,7 +202,9 @@ Vše, co knihovna kreslí, má prefix `kb-` (třídy) a `data-kb-` (atributy), a
 s projektem: kartička tiketu `kb-card-*`, sloupec `kb-lane-*`, detail tiketu `kb-ticket-*`,
 časová osa `kb-timeline-*`, zmínka `kb-mention`. Úplný seznam je v [ui-contract.md](ui-contract.md).
 Drobné prvky, které Bootstrap nemá (`kb-btn-ghost`, `kb-btn-icon`, `kb-btn-xs`, `kb-view-switch`,
-`kb-menu`, `kb-section-title`, `kb-form-check`), styluje knihovna sama, ikony kreslí `{kbIcon '…'}`.
+`kb-menu`, `kb-section-title`, `kb-form-check`, `kb-tooltip-title`), styluje knihovna sama; v šablonách
+jdou přes `{kbClass('kb-btn-ghost')}` a v JS přes `hostClass()` (mapa `data-kb-classes` na boardu), takže
+je projekt může nahradit svými třídami (`kanbadt: classes:`, `KanbadtConfig::getClass()`). Ikony kreslí `{kbIcon(…)}`.
 Potvrzení akce je `data-kb-confirm` (nativní confirm v JS).
 
 Kořeny: board `[data-kb-board]` (atributy `data-kb-board-id`, `data-kb-me`, `data-kb-signal-*`

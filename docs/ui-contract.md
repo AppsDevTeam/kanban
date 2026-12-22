@@ -89,7 +89,9 @@ Přetažení (`moveTicket`, `moveLane`) vrací prázdný payload.
 
 ## Obecné
 
-- `kb-btn-icon`, `kb-btn-ghost`, `kb-btn-xs` vedle Bootstrap `btn`; menu `ul.dropdown-menu.kb-menu` > `.dropdown-item` > `span.kb-menu-label`; nadpis sekce `.kb-section-title`; tooltip s nadpisem `span.kb-tooltip-title`
+- `kb-btn-icon`, `kb-btn-ghost`, `kb-btn-xs` vedle Bootstrap `btn`; menu `ul.dropdown-menu.kb-menu` > `.dropdown-item` > `span.kb-menu-label`; nadpis sekce `.kb-section-title`; tooltip s nadpisem `span.kb-tooltip-title` (všechny tyto třídy může projekt nahradit svými, `kanbadt: classes:`; board nese mapu pro JS v `data-kb-classes`)
 - Ikony: `svg.kb-icon.kb-icon-<jméno>` (SvgIcons) nebo `i.kb-icon.fa-regular|fa-solid.fa-<jméno>` (FontAwesomeIcons)
 - Popovery mají `data-bs-popper-config` (JSON, `strategy: fixed`)
 - Tooltipy: `data-bs-toggle="tooltip"` + `data-bs-title`; HTML jen s `data-bs-html="true"` (postup, pruh osy) - JS je inicializuje v kořeni komponenty
+
+Samostatná lišta (`{control board:toolbar}`): `div.kb-toolbar-contents[data-kb-toolbar]` (`display: contents`) se snippetem `progress`, `.kb-members` a `.kb-mine-filter` (`[data-kb-mine]`).

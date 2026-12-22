@@ -66,6 +66,8 @@ kanbadt:
 	defaultLanes: [K řešení, Rozpracováno, Hotovo]
 	tasks: false     # zaškrtávátko „Založit úkol“ u označení kolegy
 	icons: svg       # svg | fontawesome | vlastní služba typu IconRenderer
+	classes:         # třídy projektu místo drobných prvků knihovny (viz Vzhled)
+		kb-btn-ghost: btn-ghost
 ```
 
 Rozšíření samo převede rozhraní na entity projektu (`ResolveTargetEntityListener` na každém
@@ -107,8 +109,11 @@ protected function createComponentBoards(BoardListControlFactory $factory): Boar
 ```
 
 Komponenta kreslí lištu (Nástěnka / Časová osa, postup, členové, Jen moje tikety), board nebo
-osu a modal detailu. Vlastní přepínač pohledu: `setViewSwitch(false)`. Odkaz na otevřený
-tiket je parametr `<komponenta>-ticket` (např. `?board-ticket=12`), dá se poslat kolegovi.
+osu a modal detailu. Vlastní přepínač pohledu: `setViewSwitch(false)`. Postup, členy a Jen moje
+tikety jde dát do lišty stránky: `setSeparateToolbar()` a v šabloně `{control board:toolbar}`
+(prvky jdou přímo do lišty projektu). Odkaz na otevřený tiket je parametr `<komponenta>-ticket`
+(např. `?board-ticket=12`), dá se poslat kolegovi. Výzvu prázdného přehledu nastaví
+`BoardListControl::setEmptyText($text, $title)`.
 
 Nový board: nastavte název a členy a zavolejte `BoardService::setUpNewBoard()` (výchozí
 sloupce a štítky). Úprava boardu a členů je formulář projektu.
@@ -169,7 +174,17 @@ i tmavý režim (`data-bs-theme`). Projekt je přemapuje na své tokeny:
 ```
 
 Seznam tokenů je v `assets/scss/_tokens.scss`. Šablony nemají inline `style` (CSP), barvy
-štítků a pozice na ose nastavuje JS jako CSS proměnné.
+štítků a pozice na ose nastavuje JS jako CSS proměnné. Token, jehož hodnota se v projektu mění
+podle kontextu (výška pole `control-height`), přemapujte u každého prvku komponenty, ne na `:root`
+(proměnná s `var()` se vyhodnotí tam, kde je deklarovaná).
+
+Projekt s vlastními komponentami (třeba fancyadmin) může drobné prvky knihovny nahradit svými
+třídami (`kanbadt: classes:` - `kb-btn-ghost`, `kb-btn-icon`, `kb-btn-xs`, `kb-section-title`,
+`kb-menu`, `kb-menu-label`, `kb-view-switch`, `kb-form-check`, `kb-tooltip-title`): šablony
+i JS pak kreslí jeho třídy a vlastní styly knihovny se na ně nepoužijí. Ikony Font Awesome
+(`icons: fontawesome`) si drží šířku písma ikon jako zbytek projektu. Kdo potřebuje, aby
+pravidla knihovny přebila obecná pravidla projektu se stejnou specificitou, vloží její SCSS
+až za ně (`@include meta.load-css(...)`), ne `@use` na začátku.
 
 ## Vývoj
 
