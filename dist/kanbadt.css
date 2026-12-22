@@ -1724,8 +1724,7 @@ a.kb-timeline-group-title:hover {
   padding: 8px 12px;
   background: var(--kb-surface, var(--bs-body-bg));
   border: 1px solid var(--kb-line, var(--bs-border-color-translucent));
-  border-radius: var(--bs-border-radius-lg);
-  box-shadow: var(--kb-shadow-card, var(--bs-box-shadow-sm));
+  border-radius: var(--bs-border-radius);
 }
 
 .kb-ticket-comment-actions .btn-link {

@@ -876,8 +876,8 @@ $kb-ticket-title-padding-x: 6px;
 	padding: 8px 12px;
 	background: kb-var(surface);
 	border: 1px solid kb-var(line);
-	border-radius: var(--bs-border-radius-lg);
-	box-shadow: kb-var(shadow-card);
+	// Bez stínu a o stupeň menší zaoblení než modal, jako přílohy a položky kontrolního seznamu
+	border-radius: var(--bs-border-radius);
 }
 
 .kb-ticket-comment-actions .btn-link {
