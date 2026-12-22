@@ -495,7 +495,7 @@
   --kb-side-width: 300px;
   --kb-day-width: 16px;
   --kb-grid-step: calc(var(--kb-day-width) * 7);
-  --kb-timeline-weekend: color-mix(in srgb, kb-var(text-muted) 8%, transparent);
+  --kb-timeline-weekend: color-mix(in srgb, var(--kb-text-muted, var(--bs-secondary-color)) 8%, transparent);
   --kb-timeline-row: 40px;
   display: flex;
   flex-direction: column;
@@ -657,7 +657,7 @@
 }
 
 .kb-timeline-group-row {
-  --kb-group-background: color-mix(in srgb, kb-var(text-muted) 6%, kb-var(surface));
+  --kb-group-background: color-mix(in srgb, var(--kb-text-muted, var(--bs-secondary-color)) 6%, var(--kb-surface, var(--bs-body-bg)));
   background: var(--kb-group-background);
 }
 .kb-timeline-group-row .kb-timeline-side {

@@ -14,4 +14,11 @@ describe('dist', () => {
 		const expected = compile(root + 'assets/scss/kanbadt.scss', { style }).css;
 		expect(readFileSync(root + file, 'utf8').trim()).toBe(expected.trim());
 	});
+
+	// Sass ve vlastní vlastnosti (--kb-…: …) funkci nevyhodnotí - bez #{} by v CSS zůstalo kb-var(…),
+	// hodnota by byla neplatná a třeba lepkavý sloupec časové osy by zprůhledněl
+	it('ve stylech nezůstane nevyhodnocená funkce Sassu', () => {
+		const css = compile(root + 'assets/scss/kanbadt.scss').css;
+		expect(css).not.toMatch(/kb-var\(|map\.get\(/);
+	});
 });
