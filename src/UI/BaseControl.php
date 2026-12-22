@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\UI;
 
+use ADT\Kanbadt\KanbadtConfig;
 use ADT\Kanbadt\Model\Entities\Member;
 use ADT\Kanbadt\UI\Icons\IconRenderer;
 use Nette\Application\BadRequestException;
@@ -30,6 +31,7 @@ abstract class BaseControl extends Control
 		protected readonly Member $currentMember,
 		protected readonly IconRenderer $icons,
 		protected readonly IRequest $httpRequest,
+		protected readonly KanbadtConfig $config,
 	) {
 	}
 
@@ -48,6 +50,7 @@ abstract class BaseControl extends Control
 			$template->addFunction('kbInitials', self::initials(...));
 			$template->addFunction('kbSortMembers', self::sortMembers(...));
 			$template->addFunction('kbFileSize', self::fileSize(...));
+			$template->addFunction('kbClass', $this->config->getClass(...));
 		}
 
 		return $template;

@@ -19,7 +19,7 @@
 <div class="kb-timeline" data-kb-timeline data-kb-days="{$timeline->days}" data-kb-today="{$timeline->today}"
 	data-kb-range-start="{$timeline->start|date:'Y-m-d'}" data-kb-signal-dates="{$datesUrl}" n:attr="data-kb-signal-refresh: $refreshUrl">
 	<div class="kb-timeline-toolbar">
-		<div class="btn-group btn-group-sm kb-view-switch" role="group" aria-label="Měřítko">
+		<div class="btn-group btn-group-sm {kbClass('kb-view-switch')}" role="group" aria-label="Měřítko">
 			<button type="button" class="btn btn-outline-secondary" data-kb-timeline-zoom="days">Dny</button>
 			<button type="button" class="btn btn-outline-secondary" data-kb-timeline-zoom="weeks">Týdny</button>
 			<button type="button" class="btn btn-outline-secondary" data-kb-timeline-zoom="months">Měsíce</button>
@@ -78,7 +78,7 @@
 				<section n:foreach="$timeline->groups as $group" class="kb-timeline-group" data-kb-timeline-group="{$group->key}">
 					<div class="kb-timeline-row kb-timeline-group-row">
 						<div class="kb-timeline-side">
-							<button type="button" class="btn kb-btn-icon kb-btn-xs kb-btn-ghost kb-timeline-toggle" data-kb-timeline-group-toggle aria-expanded="true">
+							<button type="button" class="btn {kbClass('kb-btn-icon')} {kbClass('kb-btn-xs')} {kbClass('kb-btn-ghost')} kb-timeline-toggle" data-kb-timeline-group-toggle aria-expanded="true">
 								{kbIcon('chevron-down')}<span class="visually-hidden">Sbalit nebo rozbalit {$group->title}</span>
 							</button>
 							{if $group->board && $groupLink}
@@ -105,7 +105,7 @@
 						{var $label = $ticket->getLabels()->first() ?: null}
 						{var $url = $ticketLink($ticket)}
 						{var $memberIds = array_map(fn ($member) => $member->getId(), array_values($ticket->getMembers()->toArray()))}
-						{var $tooltip = '<span class="kb-tooltip-title">' . htmlspecialchars($ticket->getTitle()) . '</span>' . ($start ? 'Začátek ' . ($start|date:'j. n. Y') : '') . ($start && $due ? ', ' : '') . ($due ? 'termín ' . ($due|date:'j. n. Y') : '') . ($ticket->isCompleted() ? ' (hotovo)' : ($bar->overdue ? ' (po termínu)' : ''))}
+						{var $tooltip = '<span class="' . kbClass('kb-tooltip-title') . '">' . htmlspecialchars($ticket->getTitle()) . '</span>' . ($start ? 'Začátek ' . ($start|date:'j. n. Y') : '') . ($start && $due ? ', ' : '') . ($due ? 'termín ' . ($due|date:'j. n. Y') : '') . ($ticket->isCompleted() ? ' (hotovo)' : ($bar->overdue ? ' (po termínu)' : ''))}
 						<div n:class="kb-timeline-row, $ticket->isCompleted() ? is-completed" data-kb-ticket-id="{$ticket->getId()}" data-kb-member-ids="{json_encode($memberIds)}">
 							<div class="kb-timeline-side">
 								<a href="{$url}" class="kb-timeline-ticket" n:attr="data-kb-ajax: $ticketLinkAjax ? get">

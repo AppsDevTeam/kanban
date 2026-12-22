@@ -18,26 +18,29 @@
 {varType int $currentMemberId}
 {varType bool $tasks}
 {varType Closure $ticketLink}
+{varType string $part}
+{varType bool $toolbarInBoard}
 
+{if $part === 'toolbar'}
+	{* Samostatná lišta - prvky jdou přímo do lišty projektu (display: contents) *}
+	<div class="kb-toolbar-contents" data-kb-toolbar>{include kbToolbarActions}</div>
+{else}
 <div class="kb kb-board-root" data-kb-board data-kb-board-id="{$board->getId()}" data-kb-me="{$currentMemberId}"
 	data-kb-param-prefix="{$control->getUniqueId()}-" data-kb-ticket-param="{$control->getParameterId('ticket')}"
 	data-kb-signal-open-ticket="{link openTicket!, ticketId: 0}" data-kb-signal-refresh="{link refresh!}"
 	data-kb-signal-move-ticket="{link moveTicket!}" data-kb-signal-move-lane="{link moveLane!}"
 	data-kb-signal-toggle-member="{link toggleTicketMember!, ticketId: 0, memberId: $currentMemberId}"
+	data-kb-classes="{json_encode(['kb-form-check' => kbClass('kb-form-check'), 'kb-btn-icon' => kbClass('kb-btn-icon'), 'kb-btn-xs' => kbClass('kb-btn-xs'), 'kb-btn-ghost' => kbClass('kb-btn-ghost')])}"
 	n:attr="data-kb-tasks: $tasks ? '1'">
 
-	<div class="kb-toolbar">
+	{* Lištu (postup, členové, Jen moje tikety) může projekt vykreslit jinde ({control board:toolbar},
+	   setSeparateToolbar()) - snippet postupu se ale překresluje jen přes render(), proto je tu při AJAXu vždy *}
+	<div n:if="$toolbarInBoard" class="kb-toolbar">
 		{if $viewSwitch}
 			{include kbViewSwitch, view: $control->view, listLabel: 'Nástěnka', listIcon: 'table-columns'}
 		{/if}
 		<div class="kb-toolbar-actions">
-			<span n:snippet="progress" class="kb-progress-slot">{include kbProgress, percent: $progress, tooltip: true}</span>
-			{include kbMembers, members: kbSortMembers($board->getMembers()), focusable: true}
-			{* Jen moje tikety - filtruje JS, pamatuje si ho prohlížeč (per board) *}
-			<div n:if="!$isTimeline" class="form-check form-switch kb-mine-filter">
-				<input class="form-check-input" type="checkbox" role="switch" id="{$control->getUniqueId()}-mine" data-kb-mine>
-				<label class="form-check-label" for="{$control->getUniqueId()}-mine">Jen moje tikety</label>
-			</div>
+			{include kbToolbarActions}
 		</div>
 	</div>
 
@@ -57,20 +60,20 @@
 					</form>
 					<span class="kb-lane-count" data-kb-lane-count data-kb-inline-edit-view="{$laneKey}">{count($lane->getTickets())}</span>
 					<div class="dropdown" data-kb-lane-menu>
-						<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Akce sloupce {$lane->getName()}">
+						<button type="button" class="btn btn-sm {kbClass('kb-btn-icon')} {kbClass('kb-btn-ghost')}" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Akce sloupce {$lane->getName()}">
 							{kbIcon('ellipsis')}
 						</button>
-						<ul class="dropdown-menu dropdown-menu-end kb-menu">
+						<ul class="dropdown-menu dropdown-menu-end {kbClass('kb-menu')}">
 							<li>
 								<button type="button" class="dropdown-item" data-kb-inline-edit-toggle="{$laneKey}">
-									{kbIcon('pen')}<span class="kb-menu-label">Přejmenovat</span>
+									{kbIcon('pen')}<span class="{kbClass('kb-menu-label')}">Přejmenovat</span>
 								</button>
 							</li>
 							<li><hr class="dropdown-divider"></li>
 							<li>
 								<a href="{link deleteLane!, laneId: $lane->getId()}" class="dropdown-item text-danger" data-kb-ajax
 									data-kb-confirm="Smazat sloupec {$lane->getName()} i se všemi tikety?">
-									{kbIcon('trash')}<span class="kb-menu-label">Smazat sloupec</span>
+									{kbIcon('trash')}<span class="{kbClass('kb-menu-label')}">Smazat sloupec</span>
 								</a>
 							</li>
 						</ul>
@@ -84,26 +87,26 @@
 				</div>
 
 				<details class="kb-lane-add" data-kb-lane-add="{$lane->getId()}">
-					<summary class="btn btn-sm kb-btn-ghost">{kbIcon('plus')}Přidat tiket</summary>
+					<summary class="btn btn-sm {kbClass('kb-btn-ghost')}">{kbIcon('plus')}Přidat tiket</summary>
 					<form method="post" action="{link addTicket!, laneId: $lane->getId()}" class="kb-lane-add-form" data-kb-ajax>
 						<input type="text" name="title" class="form-control form-control-sm" maxlength="255" required
 							placeholder="Co je potřeba udělat" aria-label="Název tiketu">
 						<span class="kb-lane-add-actions">
 							<button type="submit" class="btn btn-sm btn-primary">Přidat tiket</button>
-							<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-kb-lane-add-cancel aria-label="Zrušit">{kbIcon('xmark')}</button>
+							<button type="button" class="btn btn-sm {kbClass('kb-btn-icon')} {kbClass('kb-btn-ghost')}" data-kb-lane-add-cancel aria-label="Zrušit">{kbIcon('xmark')}</button>
 						</span>
 					</form>
 				</details>
 			</section>
 
 			<details class="kb-lane-new">
-				<summary class="btn btn-sm kb-btn-ghost">{kbIcon('plus')}Přidat sloupec</summary>
+				<summary class="btn btn-sm {kbClass('kb-btn-ghost')}">{kbIcon('plus')}Přidat sloupec</summary>
 				<form method="post" action="{link addLane!}" class="kb-lane-add-form" data-kb-ajax>
 					<input type="text" name="name" class="form-control form-control-sm" maxlength="100" required
 						placeholder="Název sloupce" aria-label="Název sloupce">
 					<span class="kb-lane-add-actions">
 						<button type="submit" class="btn btn-sm btn-primary">Přidat sloupec</button>
-						<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-kb-lane-add-cancel aria-label="Zrušit">{kbIcon('xmark')}</button>
+						<button type="button" class="btn btn-sm {kbClass('kb-btn-icon')} {kbClass('kb-btn-ghost')}" data-kb-lane-add-cancel aria-label="Zrušit">{kbIcon('xmark')}</button>
 					</span>
 				</form>
 			</details>
@@ -127,6 +130,18 @@
 </div>
 
 {* Kartička tiketu: štítky, název, odznaky (termín, popis, komentáře, seznamy, přílohy), členové *}
+{/if}
+
+{* Postup, členové a Jen moje tikety (filtruje JS podle data-kb-mine, pamatuje si ho prohlížeč per board) *}
+{define kbToolbarActions}
+	<span n:snippet="progress" class="kb-progress-slot">{include kbProgress, percent: $progress, tooltip: true}</span>
+	{include kbMembers, members: kbSortMembers($board->getMembers()), focusable: true}
+	<div n:if="!$isTimeline" class="form-check form-switch kb-mine-filter">
+		<input class="form-check-input" type="checkbox" role="switch" id="{$control->getUniqueId()}-mine" data-kb-mine>
+		<label class="form-check-label" for="{$control->getUniqueId()}-mine">Jen moje tikety</label>
+	</div>
+{/define}
+
 {define ticketCard, ADT\Kanbadt\Model\Entities\Ticket $ticket}
 	{var $checklistProgress = $ticket->getChecklistProgress()}
 	{var $comments = $commentCounts[$ticket->getId()] ?? 0}

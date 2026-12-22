@@ -180,3 +180,44 @@ test('Velikost přílohy', function (): void {
 	Assert::same('200 kB', ADT\Kanbadt\UI\BaseControl::fileSize(200 * 1024));
 	Assert::same('2,5 MB', ADT\Kanbadt\UI\BaseControl::fileSize((int) (2.5 * 1024 * 1024)));
 });
+
+test('Lišta jinde na stránce: vykreslí se jednou a postup se při AJAXu překreslí', function (): void {
+	[$s, $app] = createFixture();
+	TestPresenter::$separateToolbar = true;
+	try {
+		$html = AppRunner::html($app->run('toolbar'));
+		Assert::same(1, substr_count($html, 'data-kb-mine'));
+		Assert::same(0, substr_count($html, 'class="kb-toolbar"'));
+		Assert::true((bool) preg_match('~<div class="host-header">\s*<div class="kb-toolbar-contents" data-kb-toolbar>~', $html));
+		Assert::same(1, substr_count($html, 'id="snippet-board-progress"'));
+
+		$lane = $s->board->getLanes()->first();
+		$payload = payload($app->run('toolbar', ['do' => 'board-addTicket', 'board-laneId' => $lane->getId()], ['title' => 'Další'], ajax: true));
+		Assert::true(isset($payload['snippets']['snippet-board-progress']));
+		Assert::true(isset($payload['snippets']['snippet-board-board']));
+	} finally {
+		TestPresenter::$separateToolbar = false;
+	}
+});
+
+test('Třídy drobných prvků nahradí třídy projektu', function (): void {
+	$s = new Scenario([...AppRunner::CONFIG, 'kanbadt' => ['classes' => ['kb-btn-ghost' => 'btn-ghost', 'kb-section-title' => 'card-title', 'kb-tooltip-title' => 'tooltip-title']]]);
+	TestPresenter::$board = $s->board;
+	TestPresenter::$member = $s->jana;
+	$ticket = $s->boards->addTicket($s->board->getLanes()->first(), 'Tiket', $s->jana);
+	$s->em->flush();
+	$html = AppRunner::html((new AppRunner($s))->run('default', ['board-ticket' => $ticket->getId()]));
+
+	Assert::contains('btn-ghost', $html);
+	Assert::false((bool) preg_match('~class="[^"]*\bkb-btn-ghost\b~', $html));
+	Assert::contains('class="card-title', $html);
+	Assert::contains('tooltip-title', $html);
+	Assert::contains('&quot;kb-btn-ghost&quot;:&quot;btn-ghost&quot;', $html);
+});
+
+test('Prázdný přehled boardů má nadpis a text', function (): void {
+	[$s, $app] = createFixture();
+	TestPresenter::$boards = [];
+	$html = AppRunner::html($app->run('list'));
+	Assert::contains('<strong>Zatím nejste v žádném boardu</strong>', $html);
+});

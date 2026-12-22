@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ADT\Kanbadt\UI;
 
+use ADT\Kanbadt\KanbadtConfig;
 use ADT\Kanbadt\Model\BoardService;
 use ADT\Kanbadt\Model\Entities\Board;
 use ADT\Kanbadt\Model\Entities\Member;
@@ -29,7 +30,9 @@ class BoardListControl extends BaseControl
 	/** @var callable(Board, ?Ticket): string */
 	private $boardLink;
 
-	private string $emptyText = 'Zatím nejste v žádném boardu. Board je nástěnka s tikety, které se přetahují mezi sloupci.';
+	private string $emptyTitle = 'Zatím nejste v žádném boardu';
+
+	private string $emptyText = 'Board je nástěnka s tikety, které se přetahují mezi sloupci.';
 
 	private string $markerTitle = 'Události';
 
@@ -49,15 +52,20 @@ class BoardListControl extends BaseControl
 		private readonly TimelineBuilder $timelineBuilder,
 		IconRenderer $icons,
 		IRequest $httpRequest,
+		KanbadtConfig $config,
 	) {
-		parent::__construct($currentMember, $icons, $httpRequest);
+		parent::__construct($currentMember, $icons, $httpRequest, $config);
 		$this->boardLink = $boardLink;
 	}
 
 	/** Text prázdného seznamu (co board je a jak ho založit) */
-	public function setEmptyText(string $emptyText): static
+	/** Výzva v prázdném seznamu: nadpis a text pod ním */
+	public function setEmptyText(string $emptyText, ?string $emptyTitle = null): static
 	{
 		$this->emptyText = $emptyText;
+		if ($emptyTitle !== null) {
+			$this->emptyTitle = $emptyTitle;
+		}
 		return $this;
 	}
 
@@ -86,6 +94,7 @@ class BoardListControl extends BaseControl
 		$params['isTimeline'] = $isTimeline;
 		$params['viewSwitch'] = $this->viewSwitch;
 		$params['emptyText'] = $this->emptyText;
+		$params['emptyTitle'] = $this->emptyTitle;
 		$params['markerTitle'] = $this->markerTitle;
 		$params['markerIcon'] = $this->markerIcon;
 		$params['timeline'] = $isTimeline && $this->boards !== [] ? $this->timelineBuilder->forBoards($this->boards, $today) : null;

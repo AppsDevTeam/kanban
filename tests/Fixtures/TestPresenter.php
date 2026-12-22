@@ -24,6 +24,8 @@ final class TestPresenter extends Presenter
 
 	public static Member $member;
 
+	public static bool $separateToolbar = false;
+
 	#[Inject]
 	public BoardControlFactory $boardControlFactory;
 
@@ -42,7 +44,7 @@ final class TestPresenter extends Presenter
 
 	protected function createComponentBoard(): BoardControl
 	{
-		return $this->boardControlFactory->create(self::$board, self::$member);
+		return $this->boardControlFactory->create(self::$board, self::$member)->setSeparateToolbar(self::$separateToolbar);
 	}
 
 	protected function createComponentBoards(): BoardListControl

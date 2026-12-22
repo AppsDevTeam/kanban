@@ -172,6 +172,12 @@ $kb-roots: '[data-kb-board], [data-kb-board-list], [data-kb-timeline], [data-kb-
 	padding-left: 0;
 	font-size: kb-var(font-sm);
 
+	.form-check-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
 	.form-check-input {
 		float: none;
 		margin: 0;
@@ -198,4 +204,9 @@ $kb-roots: '[data-kb-board], [data-kb-board-list], [data-kb-timeline], [data-kb-
 .tooltip .kb-tooltip-title {
 	display: block;
 	font-weight: 600;
+}
+
+// Samostatná lišta ({control board:toolbar}) - prvky se skládají do lišty projektu
+.kb-toolbar-contents {
+	display: contents;
 }

@@ -58,7 +58,7 @@ test('pruhy, oříznutí, tikety bez termínu a souhrn skupiny', function () use
 	$days = $timeline->getDays();
 	Assert::same(['po', false], [$days[0]['weekday'], $days[0]['weekend']]);
 	Assert::true($days[5]['weekend']);
-	Assert::same('prosinec 2026', $timeline->getMonths()[0]['label']);
+	Assert::same('Prosinec 2026', $timeline->getMonths()[0]['label']);
 	Assert::same(25, $timeline->getMonths()[0]['span']);
 	Assert::same('2026-12-14', $timeline->getWeeks()[1]->format('Y-m-d'));
 });

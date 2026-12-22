@@ -25,7 +25,7 @@
 
 {* Postup (Progress) - lišta a procenta; $percent null = bez tiketů, nic se neukáže *}
 {define kbProgress, ?int $percent, bool $tooltip = false}
-	{var $tooltipText = '<span class="kb-tooltip-title">Hotovo ' . $percent . ' %</span>Hotové tikety celé, rozpracované podle kontrolních seznamů'}
+	{var $tooltipText = '<span class="' . kbClass('kb-tooltip-title') . '">Hotovo ' . $percent . ' %</span>Hotové tikety celé, rozpracované podle kontrolních seznamů'}
 	<span n:if="$percent !== null" class="kb-progress"
 		n:attr="tabindex: $tooltip ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-html: $tooltip ? 'true', data-bs-title: $tooltip ? $tooltipText">
 		<progress n:class="$percent === 100 ? is-complete" value="{$percent}" max="100" aria-label="Hotovo z {$percent} %"></progress>
@@ -35,7 +35,7 @@
 
 {* Přepínač pohledu - nástěnka / dlaždice a časová osa (persistentní parametr view komponenty) *}
 {define kbViewSwitch, string $view, string $listLabel, string $listIcon}
-	<div class="btn-group kb-view-switch" role="group" aria-label="Zobrazení">
+	<div class="btn-group {kbClass('kb-view-switch')}" role="group" aria-label="Zobrazení">
 		<a n:href="this, view: null" n:class="btn, btn-sm, btn-outline-secondary, $view === '' ? active"
 			n:attr="aria-current: $view === '' ? 'page'">{kbIcon($listIcon)}<span>{$listLabel}</span></a>
 		<a n:href="this, view: timeline" n:class="btn, btn-sm, btn-outline-secondary, $view === 'timeline' ? active"

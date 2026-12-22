@@ -61,7 +61,8 @@ $kb-lane-width: 272px;
 	}
 
 	// Na telefonu by v hlavičce boardu ubraly místo názvu, členy ukáže Upravit projekt
-	.kb-toolbar & {
+	.kb-toolbar &,
+	.kb-toolbar-contents & {
 		@media (max-width: 575.98px) {
 			display: none;
 		}

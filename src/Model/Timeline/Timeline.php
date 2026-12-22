@@ -9,7 +9,7 @@ final readonly class Timeline
 {
 	private const array WEEKDAYS = [1 => 'po', 'út', 'st', 'čt', 'pá', 'so', 'ne'];
 
-	private const array MONTHS = [1 => 'leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+	private const array MONTHS = [1 => 'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
 
 	/**
 	 * @param list<TimelineGroup> $groups

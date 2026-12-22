@@ -6,6 +6,7 @@
 {varType bool $isTimeline}
 {varType bool $viewSwitch}
 {varType string $emptyText}
+{varType string $emptyTitle}
 {varType ?ADT\Kanbadt\Model\Timeline\Timeline $timeline}
 {varType array<int, array{percent: ?int, tickets: int, overdue: int}> $summary}
 {varType array<int, string> $ticketCounts}
@@ -40,6 +41,7 @@
 	{else}
 		<div class="kb-empty">
 			<span class="kb-empty-icon">{kbIcon('table-columns')}</span>
+			<strong>{$emptyTitle}</strong>
 			<span>{$emptyText}</span>
 		</div>
 	{/if}

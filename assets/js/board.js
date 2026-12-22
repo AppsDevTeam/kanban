@@ -546,24 +546,32 @@ function insertMention(textarea, candidate) {
 	textarea.focus();
 }
 
-let checkboxId = 0;
+/** Třída drobného prvku: náhrada projektu (kanbadt: classes, data-kb-classes na boardu), jinak vlastní */
+export function hostClass(name) {
+	try {
+		return JSON.parse(getBoard()?.dataset.kbClasses || '{}')[name] ?? name;
+	} catch {
+		return name;
+	}
+}
 
-/** Zaškrtávátko Založit úkol (jen s features tasks, data-kb-tasks na boardu) */
+/**
+ * Zaškrtávátko Založit úkol (jen s features tasks, data-kb-tasks na boardu). Pole je uvnitř popisku
+ * (.form-check > label > input) - ten tvar kreslí i komponenty projektu, které form-check přebírají.
+ */
 function taskCheckbox(name, value, checked) {
 	const wrapper = document.createElement('div');
-	wrapper.className = 'form-check kb-form-check kb-mention-task';
+	wrapper.className = `form-check ${hostClass('kb-form-check')} kb-mention-task`;
+	const label = document.createElement('label');
+	label.className = 'form-check-label';
 	const checkbox = document.createElement('input');
 	checkbox.type = 'checkbox';
 	checkbox.className = 'form-check-input';
 	checkbox.name = name;
 	checkbox.value = value;
 	checkbox.checked = checked;
-	checkbox.id = 'kb-task-' + (++checkboxId);
-	const label = document.createElement('label');
-	label.className = 'form-check-label';
-	label.htmlFor = checkbox.id;
-	label.textContent = 'Založit úkol';
-	wrapper.append(checkbox, label);
+	label.append(checkbox, document.createTextNode('Založit úkol'));
+	wrapper.append(label);
 	return { wrapper, checkbox };
 }
 
@@ -641,7 +649,7 @@ function renderAssignee(form) {
 	name.textContent = assignee.name;
 	const remove = document.createElement('button');
 	remove.type = 'button';
-	remove.className = 'btn kb-btn-icon kb-btn-xs kb-btn-ghost';
+	remove.className = ['btn', 'kb-btn-icon', 'kb-btn-xs', 'kb-btn-ghost'].map((name) => (name === 'btn' ? name : hostClass(name))).join(' ');
 	remove.setAttribute('aria-label', 'Zrušit přiřazení');
 	remove.append(icon('xmark'));
 	remove.addEventListener('click', () => {

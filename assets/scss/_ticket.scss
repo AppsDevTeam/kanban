@@ -549,8 +549,11 @@ $kb-ticket-title-padding-x: 6px;
 	}
 
 	// V plné hlavičce boardu jen krátká lišta, na dlaždici přes celou šířku
-	.kb-toolbar & progress {
-		width: 64px;
+	.kb-toolbar &,
+	.kb-toolbar-contents & {
+		progress {
+			width: 64px;
+		}
 	}
 }
 

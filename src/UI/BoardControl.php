@@ -45,6 +45,11 @@ class BoardControl extends BaseControl
 	/** Detail otevřený z adresy (?<komponenta>-ticket=) - JS ukáže modal hned po načtení */
 	private bool $openedFromUrl = false;
 
+	/** Lištu (postup, členové, Jen moje tikety) kreslí projekt jinde přes renderToolbar() */
+	private bool $separateToolbar = false;
+
+	private bool $preloaded = false;
+
 	private string $markerTitle = 'Události';
 
 	private string $markerIcon = 'calendar-day';
@@ -56,11 +61,11 @@ class BoardControl extends BaseControl
 		private readonly TicketService $ticketService,
 		private readonly TimelineBuilder $timelineBuilder,
 		private readonly TextFormatter $textFormatter,
-		private readonly KanbadtConfig $config,
+		KanbadtConfig $config,
 		IconRenderer $icons,
 		IRequest $httpRequest,
 	) {
-		parent::__construct($currentMember, $icons, $httpRequest);
+		parent::__construct($currentMember, $icons, $httpRequest, $config);
 	}
 
 	public function getBoard(): Board
@@ -89,10 +94,49 @@ class BoardControl extends BaseControl
 		}
 	}
 
+	/** Lišta komponenty jinde na stránce ({control board:toolbar}), třeba v hlavičce projektu */
+	public function setSeparateToolbar(bool $separate = true): static
+	{
+		$this->separateToolbar = $separate;
+		return $this;
+	}
+
+	/** Postup, členové a Jen moje tikety - pro projekt, který lištu kreslí jinde (setSeparateToolbar()) */
+	public function renderToolbar(): void
+	{
+		$template = $this->getTemplate();
+		assert($template instanceof \Nette\Bridges\ApplicationLatte\Template);
+		$template->render(__DIR__ . '/templates/board.latte', [
+			'part' => 'toolbar',
+			'board' => $this->board,
+			'isTimeline' => $this->view === self::VIEW_TIMELINE,
+			'progress' => $this->boardProgress(),
+		]);
+	}
+
+	private function boardProgress(): ?int
+	{
+		$this->preload();
+		$tickets = [];
+		foreach ($this->board->getLanes() as $lane) {
+			array_push($tickets, ...$lane->getTickets()->toArray());
+		}
+
+		return Progress::ofTickets($tickets);
+	}
+
+	private function preload(): void
+	{
+		if (!$this->preloaded) {
+			$this->ticketService->preloadBoard($this->board);
+			$this->preloaded = true;
+		}
+	}
+
 	public function render(): void
 	{
 		$board = $this->board;
-		$this->ticketService->preloadBoard($board);
+		$this->preload();
 		$today = new \DateTimeImmutable('today');
 		$isTimeline = $this->view === self::VIEW_TIMELINE;
 
@@ -102,6 +146,8 @@ class BoardControl extends BaseControl
 		}
 
 		$params = [];
+		$params['part'] = 'board';
+		$params['toolbarInBoard'] = !$this->separateToolbar || $this->snippetMode;
 		$params['board'] = $board;
 		$params['today'] = $today;
 		$params['isTimeline'] = $isTimeline;

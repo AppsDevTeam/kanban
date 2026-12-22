@@ -32,35 +32,35 @@
 				<button type="button" class="btn btn-sm btn-outline-primary kb-ticket-lane-button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-popper-config="{$popperConfig}">
 					{$ticket->getLane()->getName()}{kbIcon('chevron-down')}
 				</button>
-				<ul class="dropdown-menu kb-menu">
+				<ul class="dropdown-menu {kbClass('kb-menu')}">
 					<li n:foreach="$board->getLanes() as $lane">
 						<a href="{link moveTicketToLane!, ticketId: $ticketId, laneId: $lane->getId()}" n:class="dropdown-item, $lane === $ticket->getLane() ? active" data-kb-ajax>
-							<span class="kb-menu-label">{$lane->getName()}</span>
+							<span class="{kbClass('kb-menu-label')}">{$lane->getName()}</span>
 						</a>
 					</li>
 				</ul>
 			</div>
 			<div class="kb-ticket-detail-topbar-actions">
 				<div class="dropdown">
-					<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Další akce" data-bs-popper-config="{$popperConfig}">
+					<button type="button" class="btn btn-sm {kbClass('kb-btn-icon')} {kbClass('kb-btn-ghost')}" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Další akce" data-bs-popper-config="{$popperConfig}">
 						{kbIcon('ellipsis')}
 					</button>
-					<ul class="dropdown-menu dropdown-menu-end kb-menu">
+					<ul class="dropdown-menu dropdown-menu-end {kbClass('kb-menu')}">
 						<li>
 							<button type="button" class="dropdown-item" data-kb-ticket-copy-link>
-								{kbIcon('link')}<span class="kb-menu-label">Kopírovat odkaz</span>
+								{kbIcon('link')}<span class="{kbClass('kb-menu-label')}">Kopírovat odkaz</span>
 							</button>
 						</li>
 						<li><hr class="dropdown-divider"></li>
 						<li>
 							<a href="{link deleteTicket!, ticketId: $ticketId}" class="dropdown-item text-danger" data-kb-ajax
 								data-kb-confirm="Smazat tiket i s komentáři, kontrolními seznamy a přílohami?">
-								{kbIcon('trash')}<span class="kb-menu-label">Smazat tiket</span>
+								{kbIcon('trash')}<span class="{kbClass('kb-menu-label')}">Smazat tiket</span>
 							</a>
 						</li>
 					</ul>
 				</div>
-				<button type="button" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-bs-dismiss="modal" aria-label="Zavřít">
+				<button type="button" class="btn btn-sm {kbClass('kb-btn-icon')} {kbClass('kb-btn-ghost')}" data-bs-dismiss="modal" aria-label="Zavřít">
 					{kbIcon('xmark')}
 				</button>
 			</div>
@@ -92,12 +92,12 @@
 						<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="dropdown" aria-expanded="false" data-bs-popper-config="{$popperConfig}">
 							{kbIcon('plus')}Přidat
 						</button>
-						<ul class="dropdown-menu kb-menu">
-							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="labels">{kbIcon('tag')}<span class="kb-menu-label">Štítky</span></button></li>
-							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="dates">{kbIcon('clock')}<span class="kb-menu-label">Termín</span></button></li>
-							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="checklist">{kbIcon('square-check')}<span class="kb-menu-label">Seznam</span></button></li>
-							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="members">{kbIcon('user')}<span class="kb-menu-label">Členové</span></button></li>
-							<li><button type="button" class="dropdown-item" data-kb-ticket-upload>{kbIcon('paperclip')}<span class="kb-menu-label">Příloha</span></button></li>
+						<ul class="dropdown-menu {kbClass('kb-menu')}">
+							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="labels">{kbIcon('tag')}<span class="{kbClass('kb-menu-label')}">Štítky</span></button></li>
+							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="dates">{kbIcon('clock')}<span class="{kbClass('kb-menu-label')}">Termín</span></button></li>
+							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="checklist">{kbIcon('square-check')}<span class="{kbClass('kb-menu-label')}">Seznam</span></button></li>
+							<li><button type="button" class="dropdown-item" data-kb-ticket-open-popover="members">{kbIcon('user')}<span class="{kbClass('kb-menu-label')}">Členové</span></button></li>
+							<li><button type="button" class="dropdown-item" data-kb-ticket-upload>{kbIcon('paperclip')}<span class="{kbClass('kb-menu-label')}">Příloha</span></button></li>
 						</ul>
 					</div>
 
@@ -117,7 +117,7 @@
 										<span class="kb-ticket-label kb-ticket-label-wide" data-kb-label-color="{$label->getColor()->hex()}">{$label->getName() ?? ''}</span>
 										<span class="visually-hidden">{$label->getTitle()}</span>
 									</a>
-									<button type="button" class="btn kb-btn-icon kb-btn-xs kb-btn-ghost" data-kb-label-edit="{$label->getId()}" aria-label="Upravit štítek {$label->getTitle()}">
+									<button type="button" class="btn {kbClass('kb-btn-icon')} {kbClass('kb-btn-xs')} {kbClass('kb-btn-ghost')}" data-kb-label-edit="{$label->getId()}" aria-label="Upravit štítek {$label->getTitle()}">
 										{kbIcon('pen')}
 									</button>
 									{include labelForm, ticketId: $ticketId, label: $label}
@@ -212,7 +212,7 @@
 							{foreach kbSortMembers($ticket->getMembers()) as $member}
 								{include kbAvatar, member: $member, class: 'kb-ticket-meta-avatar', tooltip: true, focusable: true}
 							{/foreach}
-							<button type="button" class="btn btn-sm kb-btn-icon btn-outline-primary kb-ticket-meta-add kb-ticket-meta-add-member" data-kb-ticket-open-popover="members" aria-label="Přidat člena">
+							<button type="button" class="btn btn-sm {kbClass('kb-btn-icon')} btn-outline-primary kb-ticket-meta-add kb-ticket-meta-add-member" data-kb-ticket-open-popover="members" aria-label="Přidat člena">
 								{kbIcon('plus')}
 							</button>
 						</div>
@@ -223,7 +223,7 @@
 							<span n:foreach="$ticket->getLabels() as $label" n:class="kb-ticket-label, !$label->getName() ? kb-ticket-label-empty" data-kb-label-color="{$label->getColor()->hex()}">
 								{$label->getName() ?? ''}<span n:if="!$label->getName()" class="visually-hidden">{$label->getTitle()}</span>
 							</span>
-							<button type="button" class="btn btn-sm kb-btn-icon btn-outline-primary kb-ticket-meta-add" data-kb-ticket-open-popover="labels" aria-label="Přidat štítek">
+							<button type="button" class="btn btn-sm {kbClass('kb-btn-icon')} btn-outline-primary kb-ticket-meta-add" data-kb-ticket-open-popover="labels" aria-label="Přidat štítek">
 								{kbIcon('plus')}
 							</button>
 						</div>
@@ -245,7 +245,7 @@
 				{* Popis *}
 				<section class="kb-ticket-section">
 					<header class="kb-ticket-section-header">
-						<h3 class="kb-section-title kb-ticket-section-title">{kbIcon('align-left')}Popis</h3>
+						<h3 class="{kbClass('kb-section-title')} kb-ticket-section-title">{kbIcon('align-left')}Popis</h3>
 						<button n:if="$ticket->getDescription()" type="button" class="btn btn-sm btn-outline-primary" data-kb-inline-edit-toggle="description">Upravit</button>
 					</header>
 					<div n:if="$ticket->getDescription()" class="kb-ticket-text kb-ticket-description-text" data-kb-inline-edit-view="description" data-kb-inline-edit-toggle="description" tabindex="0">{$textFormatter->format($ticket->getDescription())}</div>
@@ -255,7 +255,7 @@
 						<textarea name="description" class="form-control form-control-sm" rows="6" placeholder="Přidejte podrobnější popis…" aria-label="Popis tiketu">{$ticket->getDescription()}</textarea>
 						<div class="kb-ticket-inline-buttons">
 							<button type="submit" class="btn btn-sm btn-primary">Uložit</button>
-							<button type="button" class="btn btn-sm kb-btn-ghost" data-kb-inline-edit-cancel>Zrušit</button>
+							<button type="button" class="btn btn-sm {kbClass('kb-btn-ghost')}" data-kb-inline-edit-cancel>Zrušit</button>
 						</div>
 					</form>
 				</section>
@@ -264,7 +264,7 @@
 				<section n:foreach="$ticket->getChecklists() as $checklist" class="kb-ticket-section kb-ticket-checklist" data-kb-checklist="{$checklist->getId()}">
 					{var $done = $checklist->countDone()}
 					<header class="kb-ticket-section-header">
-						<h3 class="kb-section-title kb-ticket-section-title" data-kb-inline-edit-toggle="checklist-{$checklist->getId()}" tabindex="0">
+						<h3 class="{kbClass('kb-section-title')} kb-ticket-section-title" data-kb-inline-edit-toggle="checklist-{$checklist->getId()}" tabindex="0">
 							{kbIcon('square-check')}{$checklist->getTitle()}
 						</h3>
 						<form method="post" action="{link renameTicketChecklist!, ticketId: $ticketId, checklistId: $checklist->getId()}" class="kb-ticket-inline-form kb-ticket-checklist-title-form"
@@ -272,7 +272,7 @@
 							<input type="text" name="title" class="form-control form-control-sm" value="{$checklist->getTitle()}" maxlength="255" required aria-label="Název kontrolního seznamu">
 							<div class="kb-ticket-inline-buttons">
 								<button type="submit" class="btn btn-sm btn-primary">Uložit</button>
-								<button type="button" class="btn btn-sm kb-btn-ghost" data-kb-inline-edit-cancel>Zrušit</button>
+								<button type="button" class="btn btn-sm {kbClass('kb-btn-ghost')}" data-kb-inline-edit-cancel>Zrušit</button>
 							</div>
 						</form>
 						<div class="kb-ticket-section-actions">
@@ -304,10 +304,10 @@
 								<div class="kb-mentions" data-kb-assignee-list hidden></div>
 								<div class="kb-ticket-inline-buttons">
 									<button type="submit" class="btn btn-sm btn-primary">Uložit</button>
-									<button type="button" class="btn btn-sm kb-btn-ghost" data-kb-inline-edit-cancel>Zrušit</button>
+									<button type="button" class="btn btn-sm {kbClass('kb-btn-ghost')}" data-kb-inline-edit-cancel>Zrušit</button>
 								</div>
 							</form>
-							<a href="{link deleteChecklistItem!, ticketId: $ticketId, itemId: $item->getId()}" class="btn kb-btn-icon kb-btn-xs kb-btn-ghost kb-ticket-checklist-delete" data-kb-ajax aria-label="Smazat položku">
+							<a href="{link deleteChecklistItem!, ticketId: $ticketId, itemId: $item->getId()}" class="btn {kbClass('kb-btn-icon')} {kbClass('kb-btn-xs')} {kbClass('kb-btn-ghost')} kb-ticket-checklist-delete" data-kb-ajax aria-label="Smazat položku">
 								{kbIcon('xmark')}
 							</a>
 						</li>
@@ -319,7 +319,7 @@
 							<div class="kb-mentions" data-kb-assignee-list hidden></div>
 							<div class="kb-ticket-inline-buttons">
 								<button type="submit" class="btn btn-sm btn-primary">Přidat</button>
-								<button type="button" class="btn btn-sm kb-btn-ghost" data-kb-lane-add-cancel>Zrušit</button>
+								<button type="button" class="btn btn-sm {kbClass('kb-btn-ghost')}" data-kb-lane-add-cancel>Zrušit</button>
 							</div>
 						</form>
 					</details>
@@ -328,7 +328,7 @@
 				{* Přílohy *}
 				<section n:if="count($ticket->getAttachments())" class="kb-ticket-section">
 					<header class="kb-ticket-section-header">
-						<h3 class="kb-section-title kb-ticket-section-title">{kbIcon('paperclip')}Přílohy</h3>
+						<h3 class="{kbClass('kb-section-title')} kb-ticket-section-title">{kbIcon('paperclip')}Přílohy</h3>
 						<div class="kb-ticket-section-actions">
 							<a n:if="count($ticket->getAttachments()) > 1" href="{link attachments!, ticketId: $ticketId}" class="btn btn-sm btn-outline-secondary" download>
 								{kbIcon('download')}Stáhnout vše
@@ -352,7 +352,7 @@
 									{$attachment->getCreatedAt()|date:'j. n. Y G:i'} · {kbFileSize($attachment->getSize())}
 								</span>
 							</div>
-							<a href="{link deleteTicketAttachment!, ticketId: $ticketId, attachmentId: $attachment->getId()}" class="btn btn-sm kb-btn-icon kb-btn-ghost" data-kb-ajax
+							<a href="{link deleteTicketAttachment!, ticketId: $ticketId, attachmentId: $attachment->getId()}" class="btn btn-sm {kbClass('kb-btn-icon')} {kbClass('kb-btn-ghost')}" data-kb-ajax
 								data-kb-confirm="Smazat přílohu {$attachment->getName()}?" aria-label="Smazat přílohu">
 								{kbIcon('trash')}
 							</a>
@@ -367,7 +367,7 @@
 				{var $ticket = $openedTicket}
 				{var $ticketId = $ticket->getId()}
 				<header class="kb-ticket-side-header">
-					<h3 class="kb-section-title kb-ticket-section-title">{kbIcon('comment')}Komentáře a aktivita</h3>
+					<h3 class="{kbClass('kb-section-title')} kb-ticket-section-title">{kbIcon('comment')}Komentáře a aktivita</h3>
 					<button type="button" class="btn btn-sm btn-outline-primary" data-kb-ticket-details-toggle data-kb-label-hide="Skrýt podrobnosti" data-kb-label-show="Zobrazit podrobnosti">Skrýt podrobnosti</button>
 				</header>
 
@@ -399,7 +399,7 @@
 											<textarea name="text" class="form-control form-control-sm" rows="3" required aria-label="Upravit komentář">{$entry->getText()}</textarea>
 											<div class="kb-ticket-inline-buttons">
 												<button type="submit" class="btn btn-sm btn-primary">Uložit</button>
-												<button type="button" class="btn btn-sm kb-btn-ghost" data-kb-inline-edit-cancel>Zrušit</button>
+												<button type="button" class="btn btn-sm {kbClass('kb-btn-ghost')}" data-kb-inline-edit-cancel>Zrušit</button>
 											</div>
 										</form>
 										<div class="kb-ticket-comment-actions" data-kb-inline-edit-view="{$commentKey}">

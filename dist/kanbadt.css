@@ -145,6 +145,11 @@
   padding-left: 0;
   font-size: var(--kb-font-sm, 0.875rem);
 }
+.kb-form-check .form-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .kb-form-check .form-check-input {
   float: none;
   margin: 0;
@@ -167,6 +172,10 @@
 .tooltip .kb-tooltip-title {
   display: block;
   font-weight: 600;
+}
+
+.kb-toolbar-contents {
+  display: contents;
 }
 
 .kb-board-list {
@@ -220,7 +229,7 @@
   margin-left: -2px;
 }
 @media (max-width: 575.98px) {
-  .kb-toolbar .kb-members {
+  .kb-toolbar .kb-members, .kb-toolbar-contents .kb-members {
     display: none;
   }
 }
@@ -1429,7 +1438,7 @@ a.kb-timeline-group-title:hover {
 .kb-progress progress {
   width: 120px;
 }
-.kb-toolbar .kb-progress progress {
+.kb-toolbar .kb-progress progress, .kb-toolbar-contents .kb-progress progress {
   width: 64px;
 }
 

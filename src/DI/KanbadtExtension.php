@@ -57,6 +57,9 @@ final class KanbadtExtension extends CompilerExtension
 			'defaultLanes' => Expect::listOf('string')->default(['K řešení', 'Rozpracováno', 'Hotovo'])->mergeDefaults(false),
 			'tasks' => Expect::bool(false),
 			'icons' => Expect::anyOf(...array_keys(self::ICONS))->default('svg'),
+			// Náhrada tříd drobných prvků (kb-btn-ghost, kb-btn-icon, kb-btn-xs, kb-section-title, kb-menu,
+			// kb-menu-label, kb-view-switch, kb-form-check, kb-tooltip-title) třídami projektu
+			'classes' => Expect::arrayOf('string', 'string')->default([]),
 		]);
 	}
 
@@ -84,6 +87,7 @@ final class KanbadtExtension extends CompilerExtension
 				'defaultLanes' => $config->defaultLanes,
 				'tasks' => $config->tasks,
 				'maxAttachmentSize' => $config->attachments->maxSize,
+				'classes' => $config->classes,
 			]);
 		$builder->addDefinition($this->prefix('activityLog'))->setType(ActivityLog::class);
 		$builder->addDefinition($this->prefix('boardService'))->setType(BoardService::class);
