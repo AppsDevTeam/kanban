@@ -4,13 +4,13 @@
 
 {* Avatar člena: obrázek, bez něj iniciály. $tooltip = jméno v tooltipu, $focusable = tooltip i z klávesnice
    (ne uvnitř odkazu - prvek v prvku), $decorative = jméno je hned vedle, alt prázdný *}
-{define kbAvatar, ADT\Kanbadt\Model\Entities\Member $member, string $class = '', bool $tooltip = false, bool $focusable = false, bool $decorative = false}
+{define kbAvatar, ADT\Kanbadt\Model\Entities\Member $member, string $class = '', bool $tooltip = false, bool $focusable = false, bool $decorative = false, ?string $inlineView = null}
 	{var $url = $member->getMemberAvatarUrl()}
 	{var $name = $member->getMemberName()}
 	<img n:if="$url" src="{$url}" alt="{$decorative ? '' : $name}" n:class="kb-avatar, $class" draggable="false"
-		n:attr="tabindex: $focusable ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-title: $tooltip ? $name">
+		n:attr="tabindex: $focusable ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-title: $tooltip ? $name, data-kb-inline-edit-view: $inlineView">
 	<span n:if="!$url" n:class="kb-avatar, kb-avatar-initials, $class"
-		n:attr="role: $decorative ? null : img, aria-label: $decorative ? null : $name, aria-hidden: $decorative ? 'true', tabindex: $focusable ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-title: $tooltip ? $name">{kbInitials($name)}</span>
+		n:attr="role: $decorative ? null : img, aria-label: $decorative ? null : $name, aria-hidden: $decorative ? 'true', tabindex: $focusable ? 0, data-bs-toggle: $tooltip ? tooltip, data-bs-title: $tooltip ? $name, data-kb-inline-edit-view: $inlineView">{kbInitials($name)}</span>
 {/define}
 
 {* Avatary členů boardu - prvních pět, zbytek jako „+3“ *}

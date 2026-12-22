@@ -11,9 +11,9 @@ final class FontAwesomeIcons implements IconRenderer
 {
 	private const array SOLID = ['check', 'circle-check', 'video'];
 
-	public function render(string $name): Html
+	public function render(string $name, ?bool $solid = null): Html
 	{
-		$style = in_array($name, self::SOLID, true) ? 'fa-solid' : 'fa-regular';
+		$style = ($solid ?? in_array($name, self::SOLID, true)) ? 'fa-solid' : 'fa-regular';
 
 		return Html::el('i', ['class' => "kb-icon $style fa-$name", 'aria-hidden' => 'true']);
 	}

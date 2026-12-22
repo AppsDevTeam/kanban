@@ -1738,5 +1738,4 @@ a.kb-timeline-group-title:hover {
 
 .kb-ticket-popover-mark {
   margin-left: auto;
-  color: var(--kb-primary, var(--bs-primary));
 }

@@ -79,7 +79,7 @@
 					<div class="kb-timeline-row kb-timeline-group-row">
 						<div class="kb-timeline-side">
 							<button type="button" class="btn {kbClass('kb-btn-icon')} {kbClass('kb-btn-xs')} {kbClass('kb-btn-ghost')} kb-timeline-toggle" data-kb-timeline-group-toggle aria-expanded="true">
-								{kbIcon('chevron-down')}<span class="visually-hidden">Sbalit nebo rozbalit {$group->title}</span>
+								{kbIcon('chevron-down', true)}<span class="visually-hidden">Sbalit nebo rozbalit {$group->title}</span>
 							</button>
 							{if $group->board && $groupLink}
 								<a href="{$groupLink($group->board)}" class="kb-timeline-group-title">{$group->title}</a>
@@ -109,7 +109,7 @@
 						<div n:class="kb-timeline-row, $ticket->isCompleted() ? is-completed" data-kb-ticket-id="{$ticket->getId()}" data-kb-member-ids="{json_encode($memberIds)}">
 							<div class="kb-timeline-side">
 								<a href="{$url}" class="kb-timeline-ticket" n:attr="data-kb-ajax: $ticketLinkAjax ? get">
-									<span n:if="$ticket->isCompleted()" class="kb-card-done">{kbIcon('circle-check')}</span>
+									{if $ticket->isCompleted()}{kbIcon('circle-check')->appendAttribute('class', 'kb-card-done')}{/if}
 									<span class="kb-timeline-ticket-title">{$ticket->getTitle()}</span>
 									<span n:if="$group->board" class="kb-timeline-ticket-lane">{$ticket->getLane()->getName()}</span>
 								</a>

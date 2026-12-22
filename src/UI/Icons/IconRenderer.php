@@ -9,5 +9,6 @@ use Nette\Utils\Html;
 /** Ikona v šablonách komponent ({kbIcon 'plus'}); jména jsou jména Font Awesome */
 interface IconRenderer
 {
-	public function render(string $name): Html;
+	/** @param bool|null $solid plná varianta (Font Awesome solid); null = výchozí varianta ikony */
+	public function render(string $name, ?bool $solid = null): Html;
 }

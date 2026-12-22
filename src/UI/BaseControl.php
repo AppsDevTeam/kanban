@@ -46,7 +46,7 @@ abstract class BaseControl extends Control
 	{
 		$template = parent::createTemplate($class);
 		if ($template instanceof \Nette\Bridges\ApplicationLatte\Template) {
-			$template->addFunction('kbIcon', fn (string $name) => $this->icons->render($name));
+			$template->addFunction('kbIcon', fn (string $name, ?bool $solid = null) => $this->icons->render($name, $solid));
 			$template->addFunction('kbInitials', self::initials(...));
 			$template->addFunction('kbSortMembers', self::sortMembers(...));
 			$template->addFunction('kbFileSize', self::fileSize(...));

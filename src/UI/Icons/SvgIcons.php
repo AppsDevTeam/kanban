@@ -37,7 +37,7 @@ final class SvgIcons implements IconRenderer
 		'table-cells-large' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>',
 	];
 
-	public function render(string $name): Html
+	public function render(string $name, ?bool $solid = null): Html
 	{
 		$svg = Html::el('svg', [
 			'class' => 'kb-icon kb-icon-' . $name,

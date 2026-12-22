@@ -190,7 +190,7 @@
 										role="checkbox" aria-checked="{$ticket->hasMember($member) ? 'true' : 'false'}">
 										{include kbAvatar, member: $member, decorative: true}
 										<span class="kb-ticket-popover-name">{$member->getMemberName()}</span>
-										<span n:if="$ticket->hasMember($member)" class="kb-ticket-popover-mark">{kbIcon('check')}</span>
+										{if $ticket->hasMember($member)}{kbIcon('check')->appendAttribute('class', 'kb-ticket-popover-mark')}{/if}
 									</a>
 								</li>
 							</ul>
@@ -294,9 +294,7 @@
 							</a>
 							<span class="kb-ticket-checklist-text" data-kb-inline-edit-toggle="{$itemKey}" tabindex="0">{$item->getText()}</span>
 							{var $assignee = $item->getAssignee()}
-							<span n:if="$assignee" class="kb-ticket-checklist-assignee" data-kb-inline-edit-view="{$itemKey}">
-								{include kbAvatar, member: $assignee, tooltip: true, focusable: true}
-							</span>
+							{if $assignee}{include kbAvatar, member: $assignee, class: 'kb-ticket-checklist-assignee', tooltip: true, focusable: true, inlineView: $itemKey}{/if}
 							{* Přiřazení kolegovi: @ v položce (jako v Trellu), stav drží JS v data-kb-assignee *}
 							<form method="post" action="{link editChecklistItem!, ticketId: $ticketId, itemId: $item->getId()}" class="kb-ticket-inline-form" data-kb-inline-edit="{$itemKey}" data-kb-ajax hidden
 								data-kb-checklist-item-form data-kb-assignee="{$assignee ? json_encode(['id' => $assignee->getId(), 'name' => $assignee->getMemberName(), 'avatar' => $assignee->getMemberAvatarUrl(), 'initials' => kbInitials($assignee->getMemberName())]) : ''}">
