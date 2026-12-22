@@ -55,6 +55,8 @@ test('Tiket v adrese vykreslí detail, který JS hned otevře', function (): voi
 	Assert::contains('data-kb-ticket-detail="' . $ticket->getId() . '"', $html);
 	Assert::contains('data-kb-open', $html);
 	Assert::contains('Komentáře a aktivita', $html);
+	// Kurzor do komentáře, ne do popisu (host by fokusem prvního pole posunul obsah detailu)
+	Assert::match('%A%<textarea name="text"%a%autofocus%a%aria-label="Komentář">%A%', $html);
 });
 
 test('Pole popisu je otevřené jen u tiketu bez popisu', function (): void {

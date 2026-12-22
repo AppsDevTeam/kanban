@@ -46,4 +46,37 @@ describe('board', () => {
 		keepFocusInModal();
 		expect(document.activeElement).toBe(button);
 	});
+
+	it('otevřený detail dá kurzor do komentáře (autofocus), ne do prvního pole', async () => {
+		document.body.innerHTML = `
+			<div class="modal show" tabindex="-1" data-kb-ticket-modal>
+				<div data-kb-ticket-detail="1">
+					<textarea name="description"></textarea>
+					<textarea name="text" autofocus></textarea>
+				</div>
+			</div>`;
+		const { installBoard } = await import('../../assets/js/board.js');
+		installBoard();
+		const modal = document.querySelector('[data-kb-ticket-modal]');
+		modal.dispatchEvent(new Event('shown.bs.modal', { bubbles: true }));
+		expect(document.activeElement).toBe(modal.querySelector('textarea[name="text"]'));
+	});
+
+	it('přejmenování sloupce odeslané Enterem se odchodem z pole neodešle podruhé', async () => {
+		document.body.innerHTML = `
+			<div data-kb-board>
+				<form class="kb-lane-rename-form"><input name="name" value="Nový"></form>
+			</div>`;
+		const { installBoard } = await import('../../assets/js/board.js');
+		installBoard();
+		const form = document.querySelector('form');
+		const input = form.querySelector('input');
+		input.dataset.kbOriginal = 'Starý';
+		const submits = vi.fn((event) => event.preventDefault());
+		form.addEventListener('submit', submits);
+		input.focus();
+		form.requestSubmit();
+		input.blur();
+		expect(submits).toHaveBeenCalledTimes(1);
+	});
 });

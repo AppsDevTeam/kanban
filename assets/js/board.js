@@ -27,6 +27,8 @@ const ADD_SELECTOR = '.kb-lane-add, .kb-lane-new, .kb-ticket-checklist-add';
 const OPEN_ADD_SELECTOR = '.kb-lane-add[open], .kb-lane-new[open], .kb-ticket-checklist-add[open]';
 // Popovery, které po akci zůstanou otevřené (seznam k odškrtávání)
 const STICKY_POPOVERS = ['labels', 'members'];
+// Pole, která se uloží i odchodem z pole (název tiketu, přejmenování sloupce)
+const INLINE_SAVE_FIELD = '.kb-ticket-title-input, .kb-lane-rename-form input';
 const MENTION_FIELD = '[data-kb-ticket-comment-form] textarea, [data-kb-checklist-item-form] textarea';
 const TOOLTIP_ROOTS = '[data-kb-board], [data-kb-board-list], [data-kb-timeline], [data-kb-ticket-modal]';
 
@@ -389,6 +391,8 @@ function startInlineEdit(scope, key, caretOffset = null) {
 	}
 	views.forEach((view) => { view.hidden = true; });
 	form.hidden = false;
+	// Nové otevření úpravy (třeba po nepovedeném uložení) smí uložit znovu
+	delete form.dataset.kbSubmitted;
 	if (form.matches('[data-kb-checklist-item-form]')) {
 		form.dataset.kbAssigneeOriginal = form.dataset.kbAssignee ?? '';
 	}
@@ -821,6 +825,14 @@ export function installBoard() {
 		}
 	});
 
+	// Otevřený detail: kurzor do komentáře (autofocus), ne do popisu - Bootstrap modal autofocus sám
+	// neřeší a host, který fokusuje první pole, by tím rozbalil tlačítka popisu a posunul obsah
+	document.addEventListener('shown.bs.modal', (event) => {
+		if (event.target.matches?.('[data-kb-ticket-modal]')) {
+			event.target.querySelector('[data-kb-ticket-detail] [autofocus]')?.focus({ preventScroll: true });
+		}
+	});
+
 	document.addEventListener('hide.bs.modal', (event) => {
 		if (event.target.matches?.('[data-kb-ticket-modal]')) {
 			setTicketInUrl(null);
@@ -1055,13 +1067,20 @@ export function installBoard() {
 		}
 	}, true);
 
+	document.addEventListener('submit', (event) => {
+		if (event.target.querySelector?.(INLINE_SAVE_FIELD)) {
+			event.target.dataset.kbSubmitted = '1';
+		}
+	}, true);
+
 	document.addEventListener('focusout', (event) => {
 		const field = event.target;
 		if (field.matches?.(MENTION_FIELD)) {
 			setTimeout(closeMentionMenu, 150);
 		}
-		// Název tiketu a sloupce se uloží i odchodem z pole, jako v Trellu
-		if (!field.matches?.('.kb-ticket-title-input, .kb-lane-rename-form input') || field.closest('form').hidden) {
+		// Název tiketu a sloupce se uloží i odchodem z pole, jako v Trellu. Jednou: po Enter pole zmizí
+		// s překreslením a odchod z něj by poslal stejnou změnu znovu (druhé překreslení zavře, co je otevřené)
+		if (!field.matches?.(INLINE_SAVE_FIELD) || !field.isConnected || field.form.hidden || field.form.dataset.kbSubmitted) {
 			return;
 		}
 		if (field.value.trim() !== '' && field.value !== field.dataset.kbOriginal) {

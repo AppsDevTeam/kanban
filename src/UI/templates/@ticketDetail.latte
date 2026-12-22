@@ -373,7 +373,7 @@
 
 				{* Označení kolegy: @ a jméno z našeptávače; s features tasks jde u označeného zaškrtnout Založit úkol *}
 				<form method="post" action="{link addTicketComment!, ticketId: $ticketId}" class="kb-ticket-comment-form" data-kb-ticket-comment-form data-kb-ajax>
-					<textarea name="text" class="form-control form-control-sm" rows="2" required placeholder="Napište komentář… (@ označí kolegu)" aria-label="Komentář"></textarea>
+					<textarea name="text" class="form-control form-control-sm" rows="2" required autofocus placeholder="Napište komentář… (@ označí kolegu)" aria-label="Komentář"></textarea>
 					<div class="kb-mentions kb-mentions-comment" data-kb-mention-list hidden></div>
 					<div class="kb-ticket-inline-buttons">
 						<button type="submit" class="btn btn-sm btn-primary">Uložit</button>
