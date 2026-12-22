@@ -118,4 +118,27 @@ describe('board', () => {
 		expect(document.body.classList.contains('modal-open')).toBe(false);
 		expect(document.body.style.overflow).toBe('');
 	});
+
+	it('text napsaný během ukládání předchozího tiketu zůstane v poli i po překreslení sloupce', async () => {
+		globalThis.CSS ??= { escape: (value) => String(value) };
+		const lane = (value) => `
+			<details class="kb-lane-add" data-kb-lane-add="7" open>
+				<summary>Přidat tiket</summary>
+				<form><input type="text" name="title" value="${value}"></form>
+			</details>`;
+		document.body.innerHTML = `<div data-kb-board data-kb-board-id="1"><div id="snippet-board-board">${lane('Rychlý A')}</div></div>`;
+		const { applySnippets } = await import('../../assets/js/ajax.js');
+		const { initBoard, installBoard } = await import('../../assets/js/board.js');
+		installBoard();
+		const form = document.querySelector('form');
+		form.addEventListener('submit', (event) => event.preventDefault());
+		form.requestSubmit();
+		await new Promise((resolve) => setTimeout(resolve));
+		form.querySelector('input').value = 'Rychlý B';
+
+		applySnippets({ 'snippet-board-board': lane('') });
+		initBoard();
+		expect(document.querySelector('.kb-lane-add').open).toBe(true);
+		expect(document.querySelector('.kb-lane-add input').value).toBe('Rychlý B');
+	});
 });

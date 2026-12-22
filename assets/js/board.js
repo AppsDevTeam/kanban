@@ -13,6 +13,8 @@ let dragging = false;
 let justDragged = false;
 // Formulář přidání, ze kterého se právě odesílalo - po překreslení zůstane otevřený na další položku
 let reopenAdd = null;
+// Text rozepsaný ve formuláři přidání během ukládání předchozí položky (přenese se do překresleného)
+let reopenAddText = '';
 // Popover detailu (štítky, členové), ze kterého šla akce - po překreslení se otevře znovu
 let reopenPopover = null;
 let reopenMemberQuery = '';
@@ -262,8 +264,15 @@ export function initBoard() {
 	if (reopenAdd !== null) {
 		const add = document.querySelector(reopenAdd);
 		reopenAdd = null;
+		const text = reopenAddText;
+		reopenAddText = '';
 		if (add) {
 			add.open = true;
+			const field = add.querySelector('input[type="text"], textarea');
+			if (field && text !== '') {
+				field.value = text;
+				field.setSelectionRange(text.length, text.length);
+			}
 			add.closest('[data-kb-lane-id]')?.querySelector('[data-kb-lane-tickets]')?.scrollTo({ top: 1e6 });
 		}
 	}
@@ -821,9 +830,14 @@ export function installBoard() {
 		reopenPopover = null;
 	});
 
-	// Tooltip nad překreslovaným prvkem by zůstal viset v body
+	// Tooltip nad překreslovaným prvkem by zůstal viset v body. Co uživatel napsal do formuláře
+	// přidání, zatímco se ukládala předchozí položka, se přenese do formuláře po překreslení.
 	on('beforeApply', (element) => {
 		element.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((target) => Tooltip.getInstance(target)?.dispose());
+		if (reopenAdd !== null && reopenAddText === '') {
+			const field = element.querySelector(reopenAdd)?.querySelector('input[type="text"], textarea');
+			reopenAddText = field?.value ?? '';
+		}
 	});
 
 	// Signál otevřel tiket (openTicket) nebo ho smazal - modal otevřít či zavřít, tiket do adresy
