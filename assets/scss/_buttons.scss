@@ -15,11 +15,10 @@ $kb-roots: '[data-kb-board], [data-kb-board-list], [data-kb-timeline], [data-kb-
 }
 
 // Vestavěné SVG ikony (SvgIcons) i ikony Font Awesome (FontAwesomeIcons) mají třídu kb-icon.
-// Rozměry jen u SVG - písmo ikon (Font Awesome) má vlastní šířku a ta drží mezery jako jinde v aplikaci.
+// Rozměry jen u SVG - písmo ikon (Font Awesome) se chová jako jinde v aplikaci.
 .kb-icon {
-	flex: none;
-
 	&:is(svg) {
+		flex: none;
 		width: 1em;
 		height: 1em;
 		vertical-align: -0.125em;
