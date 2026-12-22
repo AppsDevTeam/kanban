@@ -15,6 +15,8 @@ let justDragged = false;
 let reopenAdd = null;
 // Text rozepsaný ve formuláři přidání během ukládání předchozí položky (přenese se do překresleného)
 let reopenAddText = '';
+// Odeslání formulářů přidání, na která se ještě čeká - formulář zůstane otevřený až po poslední odpovědi
+let pendingAdds = 0;
 // Popover detailu (štítky, členové), ze kterého šla akce - po překreslení se otevře znovu
 let reopenPopover = null;
 let reopenMemberQuery = '';
@@ -263,7 +265,9 @@ export function initBoard() {
 
 	if (reopenAdd !== null) {
 		const add = document.querySelector(reopenAdd);
-		reopenAdd = null;
+		if (pendingAdds === 0) {
+			reopenAdd = null;
+		}
 		const text = reopenAddText;
 		reopenAddText = '';
 		if (add) {
@@ -830,6 +834,12 @@ export function installBoard() {
 		reopenPopover = null;
 	});
 
+	on('complete', (element) => {
+		if (element?.closest?.(ADD_SELECTOR)) {
+			pendingAdds = Math.max(0, pendingAdds - 1);
+		}
+	});
+
 	// Tooltip nad překreslovaným prvkem by zůstal viset v body. Co uživatel napsal do formuláře
 	// přidání, zatímco se ukládala předchozí položka, se přenese do formuláře po překreslení.
 	on('beforeApply', (element) => {
@@ -973,6 +983,7 @@ export function installBoard() {
 		// Pole přidání se vyprázdní hned (data už si vzal ajax.js v téže události) - co uživatel
 		// napíše před překreslením sloupce, se jinak přilepí k právě odeslanému názvu
 		if (add) {
+			pendingAdds++;
 			const field = form.querySelector('input[type="text"], textarea');
 			if (field) {
 				setTimeout(() => { field.value = ''; });

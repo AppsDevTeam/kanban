@@ -141,4 +141,43 @@ describe('board', () => {
 		expect(document.querySelector('.kb-lane-add').open).toBe(true);
 		expect(document.querySelector('.kb-lane-add input').value).toBe('Rychlý B');
 	});
+
+	it('formulář přidání zůstane otevřený i po dvou rychle odeslaných ticketech', async () => {
+		globalThis.CSS ??= { escape: (value) => String(value) };
+		// jsdom posun prvku nemá
+		Element.prototype.scrollTo ??= () => {};
+		const lane = (titles) => `
+			<section data-kb-lane-id="9">
+				<div data-kb-lane-tickets>${titles.map((title) => `<a class="kb-card" data-kb-ticket-id="${title}">${title}</a>`).join('')}</div>
+				<details class="kb-lane-add" data-kb-lane-add="9">
+					<summary>Přidat tiket</summary>
+					<form action="/board?do=board-addTicket" method="post" data-kb-ajax><input type="text" name="title"></form>
+				</details>
+			</section>`;
+		document.body.innerHTML = `<div data-kb-board data-kb-board-id="2"><div id="snippet-board-board">${lane([])}</div></div>`;
+		document.querySelector('.kb-lane-add').open = true;
+		const resolvers = [];
+		vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise((resolve) => resolvers.push(resolve)));
+		const { installAjax, on } = await import('../../assets/js/ajax.js');
+		const { initBoard, installBoard } = await import('../../assets/js/board.js');
+		installBoard();
+		installAjax();
+		on('updated', () => setTimeout(initBoard));
+		const submit = (title) => {
+			const form = document.querySelector('.kb-lane-add form');
+			form.querySelector('input').value = title;
+			form.requestSubmit();
+		};
+		submit('A');
+		await new Promise((resolve) => setTimeout(resolve));
+		submit('B');
+		const respond = (index, titles) => resolvers[index](new Response(JSON.stringify({ snippets: { 'snippet-board-board': lane(titles) } }), { headers: { 'Content-Type': 'application/json' } }));
+		respond(0, ['A']);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(document.querySelector('.kb-lane-add').open).toBe(true);
+		respond(1, ['A', 'B']);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(document.querySelectorAll('.kb-card')).toHaveLength(2);
+		expect(document.querySelector('.kb-lane-add').open).toBe(true);
+	});
 });
