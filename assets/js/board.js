@@ -216,13 +216,27 @@ function moveModalToBody() {
 	const modals = [...document.querySelectorAll('[data-kb-ticket-modal]')];
 	const fresh = modals.find((modal) => modal.parentElement !== document.body);
 	if (!fresh) {
+		// Stránka bez boardu (hostitel přešel AJAXem jinam) - modal z boardu by tu zůstal i otevřený
+		if (!getBoard()) {
+			modals.forEach(discardModal);
+		}
 		return;
 	}
-	modals.filter((modal) => modal !== fresh).forEach((modal) => {
-		Modal.getInstance(modal)?.dispose();
-		modal.remove();
-	});
+	modals.filter((modal) => modal !== fresh).forEach(discardModal);
 	document.body.append(fresh);
+}
+
+/** Zahodí modal i s backdropem a zámkem posunu stránky, které by po otevřeném modalu zůstaly */
+function discardModal(modal) {
+	const wasShown = modal.classList.contains('show');
+	Modal.getInstance(modal)?.dispose();
+	modal.remove();
+	if (wasShown && !document.querySelector('.modal.show')) {
+		document.querySelectorAll('.modal-backdrop').forEach((backdrop) => backdrop.remove());
+		document.body.classList.remove('modal-open');
+		document.body.style.removeProperty('overflow');
+		document.body.style.removeProperty('padding-right');
+	}
 }
 
 export function initBoard() {
@@ -941,6 +955,14 @@ export function installBoard() {
 		}
 		if (form.matches('[data-kb-ticket-comment-form]')) {
 			dropRemovedMentions(form);
+		}
+		// Pole přidání se vyprázdní hned (data už si vzal ajax.js v téže události) - co uživatel
+		// napíše před překreslením sloupce, se jinak přilepí k právě odeslanému názvu
+		if (add) {
+			const field = form.querySelector('input[type="text"], textarea');
+			if (field) {
+				setTimeout(() => { field.value = ''; });
+			}
 		}
 	}, true);
 

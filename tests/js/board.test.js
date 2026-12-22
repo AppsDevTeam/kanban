@@ -79,4 +79,43 @@ describe('board', () => {
 		input.blur();
 		expect(submits).toHaveBeenCalledTimes(1);
 	});
+
+	it('pole přidání tiketu se po odeslání vyprázdní, odeslaná data ale název mají', async () => {
+		// jsdom CSS.escape nemá
+		globalThis.CSS ??= { escape: (value) => String(value) };
+		document.body.innerHTML = `
+			<div data-kb-board>
+				<details class="kb-lane-add" data-kb-lane-add="1" open>
+					<summary>Přidat tiket</summary>
+					<form><input type="text" name="title" value="Nový tiket"></form>
+				</details>
+			</div>`;
+		const { installBoard } = await import('../../assets/js/board.js');
+		installBoard();
+		const form = document.querySelector('form');
+		let sent = null;
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			sent = new FormData(form).get('title');
+		});
+		form.requestSubmit();
+		expect(sent).toBe('Nový tiket');
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(form.querySelector('input').value).toBe('');
+	});
+
+	it('otevřený detail z boardu zmizí i s backdropem, když hostitel přejde na stránku bez boardu', async () => {
+		document.body.innerHTML = `
+			<div class="modal fade show kb-ticket-modal" id="board-ticket-modal" data-kb-ticket-modal></div>
+			<div class="modal-backdrop fade show"></div>
+			<main><p>Přehled bez boardu</p></main>`;
+		document.body.classList.add('modal-open');
+		document.body.style.overflow = 'hidden';
+		const { initBoard } = await import('../../assets/js/board.js');
+		initBoard();
+		expect(document.querySelector('[data-kb-ticket-modal]')).toBeNull();
+		expect(document.querySelector('.modal-backdrop')).toBeNull();
+		expect(document.body.classList.contains('modal-open')).toBe(false);
+		expect(document.body.style.overflow).toBe('');
+	});
 });
